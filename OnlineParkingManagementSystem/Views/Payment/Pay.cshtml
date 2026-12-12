@@ -1,0 +1,216 @@
+@model OnlineParkingManagementSystem.ViewModels.PaymentCheckoutViewModel
+@{
+    ViewData["Title"] = "Razorpay Payment Checkout";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Checkout Card -->
+            <div class="card shadow border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-primary text-uppercase px-3 py-2 mb-2">Checkout Step 2 of 2</span>
+                            <h3 class="fw-bold mb-0">
+                                <i class="bi bi-shield-lock-fill text-success me-2"></i>Secure Razorpay Payment
+                            </h3>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small text-white-50 d-block">Booking Reservation</span>
+                            <h4 class="fw-bold mb-0 text-warning">#@Model.BookingId</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <div class="row g-4">
+                        <!-- Left Column: Booking Summary -->
+                        <div class="col-md-7">
+                            <h5 class="fw-bold mb-3 text-secondary">
+                                <i class="bi bi-file-earmark-text me-2"></i>Parking Reservation Details
+                            </h5>
+                            <div class="list-group list-group-flush border rounded-3 mb-4">
+                                <div class="list-group-item d-flex justify-content-between py-3">
+                                    <span class="text-muted">Parking Bay / Slot:</span>
+                                    <span class="fw-bold fs-5 text-primary">@Model.SlotNumber</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between py-3">
+                                    <span class="text-muted">Vehicle Details:</span>
+                                    <span class="fw-semibold">@Model.VehicleNumber <span class="badge bg-light text-dark border ms-1">@Model.VehicleType</span></span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between py-3">
+                                    <span class="text-muted">Scheduled Date:</span>
+                                    <span class="fw-semibold">@Model.BookingDate.ToString("dddd, dd MMMM yyyy")</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between py-3">
+                                    <span class="text-muted">Time Period:</span>
+                                    <span class="fw-semibold">
+                                        @Model.EntryTime.ToString("hh:mm tt") &rarr; @Model.ExitTime.ToString("hh:mm tt")
+                                        <small class="text-muted">(@Model.DurationHours hrs)</small>
+                                    </span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between py-3">
+                                    <span class="text-muted">Customer Name:</span>
+                                    <span class="fw-semibold">@Model.CustomerName</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-patch-check-fill text-success fs-3 me-3"></i>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Guaranteed Slot Reservation</h6>
+                                        <small class="text-muted">Your slot is held pending payment confirmation. Instant digital ticket will be generated upon receipt.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Payment Amount & Razorpay Action -->
+                        <div class="col-md-5">
+                            <div class="card border-primary border-2 shadow-sm rounded-3 p-4 h-100 d-flex flex-column">
+                                <h5 class="fw-bold text-dark mb-3">
+                                    <i class="bi bi-wallet2 text-primary me-2"></i>Payment Summary
+                                </h5>
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Parking Fee (@Model.DurationHours hrs):</span>
+                                    <span class="fw-semibold">&#8377;@Model.Amount.ToString("N2")</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Taxes &amp; Gateway Fees:</span>
+                                    <span class="text-success fw-bold">FREE (₹0.00)</span>
+                                </div>
+                                <hr class="my-3" />
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <span class="fs-5 fw-bold text-dark">Total Amount:</span>
+                                    <span class="fs-2 fw-bold text-primary">&#8377;@Model.Amount.ToString("N2")</span>
+                                </div>
+
+                                <!-- Razorpay Checkout Launch Form -->
+                                <form id="razorpayForm" asp-action="VerifyPayment" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookingId" value="@Model.BookingId" />
+                                    <input type="hidden" name="rzp_orderid" id="rzp_orderid" value="@Model.RazorpayOrderId" />
+                                    <input type="hidden" name="rzp_paymentid" id="rzp_paymentid" />
+                                    <input type="hidden" name="rzp_signature" id="rzp_signature" />
+
+                                    @if (Model.IsConfigured)
+                                    {
+                                        <button type="button" id="btnRazorpayPay" class="btn btn-primary btn-lg w-100 py-3 shadow fw-bold mb-2">
+                                            <i class="bi bi-credit-card-2-front me-2"></i> Pay with Razorpay
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-danger py-3 mb-3 border-danger">
+                                            <div class="d-flex align-items-center mb-1">
+                                                <i class="bi bi-exclamation-octagon-fill text-danger fs-5 me-2"></i>
+                                                <strong>Gateway Configuration Required</strong>
+                                            </div>
+                                            <div class="small text-dark">
+                                                @(Model.ConfigurationErrorMessage ?? "Valid Razorpay Test Mode keys (KeyId & KeySecret) must be configured in appsettings.json to initiate payments.")
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-secondary btn-lg w-100 py-3 shadow fw-bold mb-2" disabled>
+                                            <i class="bi bi-lock-fill me-2"></i> Checkout Disabled
+                                        </button>
+                                    }
+                                </form>
+
+                                <!-- Dismiss / Failure notification placeholder -->
+                                <div id="checkoutNotice" class="alert alert-warning alert-dismissible fade show d-none mt-3" role="alert">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                                        <div id="checkoutNoticeText" class="small"></div>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+
+                                <div class="mt-auto pt-4 text-center">
+                                    <div class="d-flex justify-content-center align-items-center gap-2 mb-2 text-muted small">
+                                        <i class="bi bi-shield-lock-fill text-success"></i>
+                                        <span>256-Bit SSL Encrypted Razorpay Gateway</span>
+                                    </div>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <span class="badge bg-light text-secondary border">UPI</span>
+                                        <span class="badge bg-light text-secondary border">Debit / Credit Card</span>
+                                        <span class="badge bg-light text-secondary border">NetBanking</span>
+                                        <span class="badge bg-light text-secondary border">Wallets</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Official Razorpay Standard Checkout Library -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script>
+        function showNotice(message, isDanger) {
+            const noticeBox = document.getElementById("checkoutNotice");
+            const noticeText = document.getElementById("checkoutNoticeText");
+            if (noticeBox && noticeText) {
+                noticeBox.classList.remove("d-none", "alert-warning", "alert-danger");
+                noticeBox.classList.add(isDanger ? "alert-danger" : "alert-warning");
+                noticeText.innerHTML = message;
+            }
+        }
+
+        // Production / Standard Razorpay Checkout Modal
+        const btnPay = document.getElementById("btnRazorpayPay");
+        if (btnPay) {
+            btnPay.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                var options = {
+                    "key": "@Model.RazorpayKeyId",
+                    "amount": "@Model.AmountInPaise",
+                    "currency": "@Model.Currency",
+                    "name": "Online Parking Management",
+                    "description": "Parking Booking #@Model.BookingId (Slot @Model.SlotNumber)",
+                    "order_id": "@Model.RazorpayOrderId",
+                    "prefill": {
+                        "name": "@Model.CustomerName",
+                        "email": "@Model.CustomerEmail",
+                        "contact": "@Model.CustomerMobile"
+                    },
+                    "theme": {
+                        "color": "#0d6efd"
+                    },
+                    "handler": function (response) {
+                        // Received Razorpay payment response
+                        btnPay.disabled = true;
+                        btnPay.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Verifying Payment...';
+
+                        document.getElementById("rzp_orderid").value = response.razorpay_order_id;
+                        document.getElementById("rzp_paymentid").value = response.razorpay_payment_id;
+                        document.getElementById("rzp_signature").value = response.razorpay_signature;
+                        document.getElementById("razorpayForm").submit();
+                    },
+                    "modal": {
+                        "ondismiss": function () {
+                            showNotice("Payment window closed. Please complete the payment to confirm your parking reservation.", false);
+                        }
+                    }
+                };
+
+                var rzp = new Razorpay(options);
+
+                rzp.on('payment.failed', function (response) {
+                    var errorDesc = response.error ? response.error.description : "Payment could not be completed.";
+                    showNotice("<strong>Payment Failed:</strong> " + errorDesc, true);
+                });
+
+                rzp.open();
+            });
+        }
+    </script>
+}

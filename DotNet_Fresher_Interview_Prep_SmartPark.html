@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>.NET Fresher Technical Interview Guide - SmartPark</title>
+    <!-- Google Fonts for English and Marathi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #0f172a;
+            --primary-light: #eff6ff;
+            --accent: #2563eb;
+            --marathi-bg: #fffbeb;
+            --marathi-border: #fde68a;
+            --marathi-text: #78350f;
+            --code-bg: #f8fafc;
+            --code-border: #e2e8f0;
+            --card-border: #cbd5e1;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-dark);
+            background-color: #ffffff;
+            line-height: 1.55;
+            font-size: 13.5px;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Cover / Header */
+        .doc-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            color: white;
+            padding: 30px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+
+        .doc-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .doc-subtitle {
+            font-size: 14px;
+            color: #bfdbfe;
+            margin-bottom: 15px;
+        }
+
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 14px 18px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .candidate-grid div strong {
+            color: #93c5fd;
+        }
+
+        /* Section Banners */
+        .section-banner {
+            background-color: #f1f5f9;
+            border-left: 5px solid var(--accent);
+            padding: 10px 16px;
+            margin: 25px 0 15px 0;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .section-badge {
+            background-color: var(--primary);
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Question Card */
+        .question-card {
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            page-break-inside: avoid;
+            break-inside: avoid;
+            overflow: hidden;
+        }
+
+        .question-header {
+            background-color: #f8fafc;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .question-num {
+            background-color: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            margin-top: 1px;
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            flex-grow: 1;
+        }
+
+        .question-text-marathi {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .question-body {
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* English Answer Box */
+        .english-box {
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--accent);
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .box-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .english-label {
+            color: #1d4ed8;
+        }
+
+        .english-content {
+            font-size: 13.5px;
+            color: #1e3a8a;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        /* Marathi Box */
+        .marathi-box {
+            background-color: var(--marathi-bg);
+            border: 1px solid var(--marathi-border);
+            border-left: 4px solid #f59e0b;
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .marathi-label {
+            color: #b45309;
+        }
+
+        .marathi-content {
+            font-size: 13px;
+            color: var(--marathi-text);
+            line-height: 1.65;
+            font-weight: 500;
+        }
+
+        /* Reference / Code Box */
+        .project-ref-box {
+            background-color: var(--code-bg);
+            border: 1px solid var(--code-border);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #334155;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .ref-label {
+            font-weight: 700;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .ref-code {
+            font-family: 'Fira Code', monospace;
+            color: #0369a1;
+            font-size: 11.5px;
+        }
+
+        /* Follow-up Box */
+        .followup-box {
+            background-color: #f8fafc;
+            border-top: 1px dashed var(--card-border);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 12.5px;
+        }
+
+        .followup-q {
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 3px;
+        }
+
+        .followup-a {
+            color: #334155;
+            font-style: italic;
+        }
+
+        /* Print formatting */
+        @media print {
+            body {
+                font-size: 12px;
+                background: white;
+            }
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            .doc-header {
+                padding: 18px 20px;
+                margin-bottom: 16px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .section-banner {
+                margin: 18px 0 12px 0;
+                padding: 8px 12px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .question-card {
+                margin-bottom: 14px;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .question-header {
+                padding: 10px 14px;
+            }
+            .question-body {
+                padding: 12px 14px;
+                gap: 8px;
+            }
+            .english-box, .marathi-box, .project-ref-box, .followup-box {
+                padding: 8px 12px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Document Header -->
+    <div class="doc-header">
+        <div class="doc-title">.NET Fresher Technical Interview Preparation Handbook</div>
+        <div class="doc-subtitle">Project-Specific Guide &amp; Technical Questions with Simple English Answers and Marathi Explanations</div>
+        
+        <div class="candidate-grid">
+            <div><strong>Candidate Background:</strong> B.E. Computer Science Graduate</div>
+            <div><strong>Target Role:</strong> Junior / Fresher .NET Full Stack Developer</div>
+            <div><strong>Project Title:</strong> SmartPark - Online Parking Management System</div>
+            <div><strong>Core Tech Stack:</strong> C# 12, ASP.NET Core 8.0 MVC, EF Core 8, SQL Server LocalDB, Razorpay, ZXing</div>
+        </div>
+    </div>
+
+    <!-- SECTION A: PROJECT OVERVIEW & WORKFLOW -->
+    <div class="section-banner">
+        <div class="section-title">Section A: Project Overview &amp; Architecture Workflow</div>
+        <div class="section-badge">Part 1 &bull; Q1 to Q5</div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q1</span>
+            <div class="question-text">
+                Tell me about yourself.
+                <div class="question-text-marathi">तुमचा स्वतःचा परिचय द्या आणि तुमच्या कौशल्यांबद्दल सांगा.</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer (Speak this in interview)</div>
+                <div class="english-content">
+                    "Good morning/afternoon Sir/Madam. My name is [Your Name]. I completed my Bachelor of Engineering in Computer Science. During my course and training, I focused on .NET Full Stack technologies like C#, ASP.NET Core MVC, Entity Framework Core, and SQL Server. Recently, I developed an end-to-end web project called 'SmartPark - Online Parking Management System' with live Razorpay payments and camera barcode scanning. I am a dedicated learner and looking forward to starting my professional journey as a Junior .NET Developer."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या (Understand in Marathi)</div>
+                <div class="marathi-content">
+                    हा मुलाखतीचा सर्वात पहिला प्रश्न असतो. यात ४ मुख्य मुद्दे सांगायचे असतात: (१) तुमचे शिक्षण, (२) तुम्ही शिकलेली .NET टेक्नॉलॉजी, (३) तुम्ही बनवलेला मुख्य प्रोजेक्ट (SmartPark), आणि (४) फ्रेशर म्हणून कामाला सुरुवात करण्याची तुमची तयारी व आवड. वाक्ये साधी आणि स्पष्ट ठेवा.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Complete Solution: OnlineParkingManagementSystem (.NET 8.0 MVC)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up Question: Which area do you enjoy most: Frontend, Backend, or Database?</div>
+                <div class="followup-a"><strong>Answer:</strong> "I enjoy backend development with C# and ASP.NET Core because of business logic and clean architecture, but I am comfortable working with SQL Server database design and frontend integration as well."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q2</span>
+            <div class="question-text">
+                Tell me about your project and what real-world problem it solves.
+                <div class="question-text-marathi">प्रोजेक्ट कशाबद्दल आहे आणि त्याने कोणती खरी समस्या सोडवली?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "My project is 'SmartPark - Online Parking Management System'. In crowded commercial areas, finding parking is time-consuming and leads to traffic congestion. This web application allows drivers to view live available parking bays in real-time, reserve a slot in advance, and pay online. At the gate, security guards scan the ticket barcode using a camera to record entry and exit instantly. It saves time, prevents unauthorized parking, and eliminates manual paper registers."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    शहरामध्ये किंवा मॉल्समध्ये पार्किंग मिळवण्यासाठी खूप वेळ जातो आणि रस्त्यावर ट्रॅफिक होते. 'SmartPark' मुळे ड्रायव्हर घरूनच गाडीचा प्रकार (Car/Bike) निवडून स्लॉट बुक करू शकतो, ऑनलाइन पैसे भरू शकतो आणि गेटवर सिक्युरिटी गार्ड कॅमेऱ्याने तिकीट स्कॅन करून गाडी आत-बाहेर नोंदवू शकतो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Controllers: ParkingController.cs, TicketCheckerController.cs</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: Who are the different user roles in your application?</div>
+                <div class="followup-a"><strong>Answer:</strong> "There are three distinct roles: Customer (books slots and views tickets), TicketChecker / Security Guard (scans barcodes and marks vehicle entry/exit), and Admin (manages parking bays, rates, and analytics)."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q3</span>
+            <div class="question-text">
+                Explain the complete end-to-end workflow of your project.
+                <div class="question-text-marathi">प्रोजेक्टचा सुरुवातीपासून शेवटपर्यंतचा संपूर्ण वर्कफ्लो कसा चालतो?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "First, a user registers and logs into the system. Next, the user browses available parking slots, selects vehicle type, date, and duration, and clicks Reserve. The server creates a booking with 'Pending' status and redirects to the payment page. After paying via Razorpay, the server verifies the cryptographic signature and issues a digital ticket with a unique Code 128 barcode and QR pass. When the vehicle arrives, gate security scans the ticket using their webcam, and the system marks Gate Entry and updates slot occupancy."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    वर्कफ्लो ५ पायऱ्यांमध्ये चालतो: (१) युझर लॉगिन करतो, (२) मोकळा स्लॉट शोधून रिझर्व्ह करतो, (३) रेझरपेने ऑनलाइन पैसे भरतो, (४) सर्व्हरवर सिग्नेचर तपासली जाऊन डिजिटल तिकीट (बारकोड + QR) मिळते, आणि (५) गेटवर गार्ड कॅमेऱ्याने स्कॅन करून गाडी आत घेतो (Gate In) आणि जाताना Gate Out करतो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Flow: Parking/Book &rarr; Payment/Pay &rarr; VerifyPayment &rarr; Ticket/ViewTicket &rarr; TicketChecker/Index</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What happens if a user closes the payment window without completing payment?</div>
+                <div class="followup-a"><strong>Answer:</strong> "The booking remains in 'Pending' status and no ticket is issued. The parking slot is held only temporarily and is not confirmed until payment verification succeeds."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q4</span>
+            <div class="question-text">
+                Which technologies and libraries did you use and why?
+                <div class="question-text-marathi">प्रोजेक्टमध्ये कोणत्या टेक्नॉलॉजीज वापरल्या आणि त्या निवडण्याचे कारण काय?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "On the backend, I used ASP.NET Core 8.0 MVC with C# because it is fast, secure, cross-platform, and provides built-in dependency injection. For database operations, I used Entity Framework Core 8 with SQL Server LocalDB. On the frontend, I used HTML5, CSS3, Bootstrap 5, and JavaScript for a responsive mobile-friendly UI. For payment processing, I used the official Razorpay .NET SDK. For optical ticket scanning, I integrated the ZXing library to decode barcodes using browser WebRTC."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    बॅकएंडला C# आणि ASP.NET Core 8 (सुरक्षित व वेगवान), डेटाबेससाठी SQL Server आणि EF Core ORM, डिझाईनसाठी Bootstrap 5, पेमेंटसाठी Razorpay SDK, आणि कॅमेऱ्याने बारकोड स्कॅनिंगसाठी ZXing लायब्ररी वापरली.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Dependencies: OnlineParkingManagementSystem.csproj (Razorpay 3.3.2, EF Core 8.0.14, BCrypt.Net)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: Why did you choose ASP.NET Core instead of older .NET Framework?</div>
+                <div class="followup-a"><strong>Answer:</strong> "ASP.NET Core is modern, cross-platform (runs on Windows, Linux, and macOS), lightweight with high performance, and has built-in Dependency Injection."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q5</span>
+            <div class="question-text">
+                How did you integrate the Razorpay Payment Gateway securely?
+                <div class="question-text-marathi">रेझरपे पेमेंट गेटवे सर्व्हरवर सुरक्षितपणे कसे इंटिग्रेट केले?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "I integrated Razorpay using two-step server verification. First, when the user checks out, the server calculates the amount from the database and creates a Razorpay Order ID. Second, when the customer completes payment, Razorpay sends back the payment ID and signature. On the server side, I compute the HMAC-SHA256 hash using our secret key and verify it against the signature. Finally, my service calls Razorpay's API to confirm that the payment status is actually 'captured' before issuing the parking ticket."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    ब्राउझरमधून येणाऱ्या रकमेवर विश्वास न ठेवता सर्व्हर थेट डेटाबेसमधून रक्कम घेऊन ऑर्डर बनवतो. पेमेंट झाल्यावर सर्व्हरवर गुप्त की (Secret Key) वापरून **HMAC-SHA256** हॅश मोजून सिग्नेचर तपासली जाते. तसेच रेझरपे API ला विचारून पेमेंट खरंच **'captured'** झाले आहे का हे बघूनच तिकीट दिले जाते.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">RazorpayPaymentService.cs (Lines 88-135: HMAC-SHA256 signature verification and API status capture check)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: Where did you store your Razorpay Secret Key?</div>
+                <div class="followup-a"><strong>Answer:</strong> "It is stored securely on the server in appsettings.json and injected into the service via IConfiguration. It is never exposed to frontend HTML or JavaScript."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION B: C# & OOP CONCEPTS -->
+    <div class="section-banner">
+        <div class="section-title">Section B: C# &amp; Object-Oriented Programming (OOP)</div>
+        <div class="section-badge">Part 2 &bull; Q6 to Q10</div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q6</span>
+            <div class="question-text">
+                What are the 4 main pillars of OOP? Explain with examples from your project.
+                <div class="question-text-marathi">OOP चे ४ मुख्य पिलर्स कोणते? तुमच्या प्रोजेक्टमधील उदाहरणांसह स्पष्ट करा.</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "The four pillars of OOP are Encapsulation, Abstraction, Inheritance, and Polymorphism. In my project:
+                    1. Encapsulation: My model classes like `Booking` encapsulate data using private fields and public get/set properties.
+                    2. Abstraction: I created the `IRazorpayPaymentService` interface so controllers only see `CreateOrder()` without knowing internal SDK details.
+                    3. Inheritance: `PaymentController` inherits from the ASP.NET Core base `Controller` class.
+                    4. Polymorphism: I overrode the `OnModelCreating()` method in `ApplicationDbContext` to customize entity configurations."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    (१) **Encapsulation:** डेटा आणि मेथड्स एकत्र बांधून ठेवणे (उदा. Booking मॉडेलमधील get/set).  
+                    (२) **Abstraction:** गुंतागुंतीचा कोड लपवून फक्त आवश्यक मेथड्स दाखवणे (उदा. IRazorpayPaymentService).  
+                    (३) **Inheritance:** एका क्लासने दुसऱ्या क्लासचे गुणधर्म घेणे (उदा. PaymentController : Controller).  
+                    (४) **Polymorphism:** एकाच नावाची मेथड वेगवेगळ्या प्रकारे वापरणे (उदा. override OnModelCreating).
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Models/Booking.cs, Services/IRazorpayPaymentService.cs, Controllers/PaymentController.cs</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What is the main benefit of Encapsulation?</div>
+                <div class="followup-a"><strong>Answer:</strong> "It protects internal object data from unauthorized outside changes and enforces business validation through properties."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q7</span>
+            <div class="question-text">
+                What is an Interface and why did you use it in your project?
+                <div class="question-text-marathi">Interface म्हणजे काय आणि तुम्ही तो तुमच्या प्रोजेक्टमध्ये का वापरला?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "An interface is a contract in C# that defines method signatures without providing their implementation. Any class that implements the interface must provide the concrete code for those methods. In my project, I created `IRazorpayPaymentService` and implemented it in `RazorpayPaymentService`. This allows loose coupling and makes it easy to mock the service for unit testing or swap payment providers without altering controller logic."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    इंटरफेस म्हणजे एक करार (Contract). त्यात फक्त कोणती मेथड असेल हे ठरवले जाते, कोड नसतो. जो क्लास तो इंटरफेस घेईल त्याला कोड लिहावाच लागतो. यामुळे कोड सैलसर जोडला जातो (Loose Coupling) आणि कंट्रोलर थेट सर्विसवर अवलंबून राहत नाही.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Services/IRazorpayPaymentService.cs and Services/RazorpayPaymentService.cs</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: Can an interface contain variables or constructors?</div>
+                <div class="followup-a"><strong>Answer:</strong> "No, traditional interfaces cannot contain instance variables or constructors; they define only properties, methods, events, and indexers."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q8</span>
+            <div class="question-text">
+                How did you handle exceptions in your project?
+                <div class="question-text-marathi">प्रोजेक्टमध्ये एक्सेप्शन हँडलिंग (Exception Handling) कसे केले?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "I handled exceptions using `try-catch-finally` blocks and ASP.NET Core global exception handling. For example, in `RazorpayPaymentService`, external API calls to create orders or fetch payment statuses are wrapped in `try-catch` blocks. If the gateway is down or network fails, the error is logged using `ILogger`, and a safe error message is returned to the controller instead of crashing the application."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    रनटाईम चुकांमुळे ऍप्लिकेशन बंद पडू नये म्हणून आपण `try-catch` वापरतो. रेझरपे API ला कॉल करताना इंटरनेट बंद असेल किंवा की चुकली असेल तर एरर `catch` करून `ILogger` ने लॉग केली जाते आणि युझरला समजेल असा मेसेज दिला जातो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">RazorpayPaymentService.cs (try-catch in CreateOrder and VerifyPaymentCaptured)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What is the purpose of the finally block?</div>
+                <div class="followup-a"><strong>Answer:</strong> "The `finally` block always executes regardless of whether an exception occurred or not, commonly used for resource cleanup like closing database connections or files."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q9</span>
+            <div class="question-text">
+                What is the difference between Value Types and Reference Types in C#?
+                <div class="question-text-marathi">C# मध्ये Value Types आणि Reference Types मध्ये काय फरक आहे?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "In C#, Value Types store data directly in memory on the Stack, while Reference Types store a reference or memory pointer pointing to the actual data on the Heap. Common value types are `int`, `decimal`, `bool`, and `DateTime`. Common reference types are `string`, `class`, `array`, and `interface`. For example, in my `Booking` model, `TotalAmount` is a value type (`decimal`), while `VehicleNumber` is a reference type (`string`)."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    व्हॅल्यू टाईप्स (`int`, `decimal`, `DateTime`) चा डेटा थेट स्टॅक मेमरीमध्ये सेव्ह होतो. रेफरन्स टाईप्स (`class`, `string`) चा ऍड्रेस स्टॅकवर असतो आणि खरा डेटा हीप (Heap) मेमरीमध्ये असतो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Models/Booking.cs (int BookingId, decimal TotalAmount vs string VehicleNumber, User user)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: Why is string a reference type even though it behaves like a value type?</div>
+                <div class="followup-a"><strong>Answer:</strong> "String is stored on the heap because its size is variable, but it is immutable; modifying a string creates a new string object in memory."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q10</span>
+            <div class="question-text">
+                What is LINQ and where did you use it in your project?
+                <div class="question-text-marathi">LINQ म्हणजे काय आणि तुमच्या कोडमध्ये तुम्ही ते कुठे वापरले आहे?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "LINQ stands for Language Integrated Query. It allows developers to query data from collections or databases directly inside C# code with compile-time type safety. In my controllers, I used LINQ methods like `.FirstOrDefaultAsync()`, `.Where()`, `.CountAsync()`, and `.OrderByDescending()`. For example, in `TicketCheckerController`, I used LINQ to count how many cars are currently parked today."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    LINQ म्हणजे C# मध्येच SQL सारख्या क्वेरीज लिहिणे. मी माझ्या कंट्रोलरमध्ये आजच्या गाड्या शोधण्यासाठी किंवा बुकिंग आयडीनुसार डेटा फिल्टर करण्यासाठी `.Where()`, `.CountAsync()` आणि `.FirstOrDefaultAsync()` या LINQ मेथड्स वापरल्या आहेत.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">TicketCheckerController.cs: await _context.Tickets.CountAsync(t =&gt; t.IsVehicleEntered &amp;&amp; !t.IsVehicleExited);</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What is the difference between First() and FirstOrDefault()?</div>
+                <div class="followup-a"><strong>Answer:</strong> "`First()` throws an InvalidOperationException if no record matches the condition, while `FirstOrDefault()` safely returns null without throwing an exception."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION C: ASP.NET CORE MVC -->
+    <div class="section-banner">
+        <div class="section-title">Section C: ASP.NET Core MVC Architecture</div>
+        <div class="section-badge">Part 3 &bull; Q11 to Q14</div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q11</span>
+            <div class="question-text">
+                Explain the MVC Architecture and how a request flows in your app.
+                <div class="question-text-marathi">MVC आर्किटेक्चर म्हणजे काय आणि त्यामध्ये रिक्वेस्ट कशी फिरते?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "MVC stands for Model, View, Controller.
+                    - Model: Represents database tables and business data, like `Booking` and `ParkingSlot`.
+                    - View: The HTML and Razor UI displayed to the user, like `Index.cshtml`.
+                    - Controller: Handles incoming user requests, coordinates with the database, and returns the view.
+                    When a user clicks 'Reserve', the browser sends a request to `ParkingController`. The controller queries the database via EF Core and sends the data to the View to be displayed."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    - **Model:** डेटाबेस टेबल (उदा. Booking, Slot).  
+                    - **View:** युझरला दिसणारी स्क्रीन (HTML/Razor).  
+                    - **Controller:** मधला मॅनेजर; तो युझरची विनंती घेतो, डेटाबेसकडून माहिती आणतो आणि व्ह्यूकडे पाठवतो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Models/ParkingSlot.cs &harr; Controllers/ParkingController.cs &harr; Views/Parking/Index.cshtml</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What is a ViewModel and why do we use it?</div>
+                <div class="followup-a"><strong>Answer:</strong> "A ViewModel contains data shaped specifically for a particular screen that does not map directly to a single database table, such as `PaymentCheckoutViewModel`."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q12</span>
+            <div class="question-text">
+                What is Dependency Injection (DI) and how did you configure it?
+                <div class="question-text-marathi">डिपेंडन्सी इंजेक्शन (DI) म्हणजे काय आणि तुम्ही ते कसे कॉन्फिगर केले?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "Dependency Injection is a design pattern used to achieve Inversion of Control between classes and their dependencies. Instead of creating objects using the `new` keyword inside a controller, ASP.NET Core provides them automatically through the constructor. In my `Program.cs`, I registered `IRazorpayPaymentService` as a Scoped service. Whenever `PaymentController` is called, the framework injects the instance automatically."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    कंट्रोलरच्या आत `new Service()` लिहून स्वतः ऑब्जेक्ट तयार करण्याऐवजी, ASP.NET Core स्वतः ऑब्जेक्ट तयार करून कंट्रोलरच्या कन्स्ट्रक्टरमध्ये पाठवतो. यामुळे कोड स्वच्छ आणि टेस्ट करायला सोपा होतो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Program.cs (Line 38): builder.Services.AddScoped&lt;IRazorpayPaymentService, RazorpayPaymentService&gt;();</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What are the three service lifetimes in ASP.NET Core?</div>
+                <div class="followup-a"><strong>Answer:</strong> "Transient (creates a new instance every time), Scoped (creates one instance per HTTP request), and Singleton (creates a single instance for the lifetime of the application)."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q13</span>
+            <div class="question-text">
+                How did you implement Authentication and Role-based Authorization?
+                <div class="question-text-marathi">ऑथेंटिकेशन आणि रोल-बेस्ड ऑथोरायझेशन कसे लागू केले?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "I used ASP.NET Core Cookie-based Authentication. When a user logs in, their password is verified using `BCrypt.Verify`. If valid, a `ClaimsIdentity` containing their UserId, Name, and Role is created and written to an encrypted authentication cookie. In controllers, I restricted actions using the `[Authorize(Roles = "Admin")]` or `[Authorize(Roles = "TicketChecker")]` attributes so unauthorized users cannot access security or admin screens."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    पासवर्ड डेटाबेसमध्ये plain text नसून `BCrypt` ने हॅश केलेला असतो. लॉगिन झाल्यावर युझरचा रोल कुकीमध्ये साठवला जातो. कंट्रोलरवर `[Authorize(Roles = "TicketChecker")]` लावल्यामुळे फक्त सिक्युरिटी गार्डच गेट स्कॅनर पेज उघडू शकतो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Program.cs (Cookie config) and TicketCheckerController.cs ([Authorize(Roles = "TicketChecker,Admin")])</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What is the difference between Authentication and Authorization?</div>
+                <div class="followup-a"><strong>Answer:</strong> "Authentication verifies who you are (Identity/Login), whereas Authorization determines what resources you are allowed to access (Permissions/Roles)."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q14</span>
+            <div class="question-text">
+                What is [ValidateAntiForgeryToken] and why is it needed?
+                <div class="question-text-marathi">[ValidateAntiForgeryToken] काय आहे आणि ते का आवश्यक आहे?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "`[ValidateAntiForgeryToken]` protects web applications from Cross-Site Request Forgery (CSRF) attacks. In CSRF, a malicious website tricks a logged-in user's browser into submitting an unauthorized request. To prevent this, ASP.NET Core generates a unique hidden token inside the HTML form using `@Html.AntiForgeryToken()` and validates it on POST actions to confirm the request came from our trusted page."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    CSRF अटॅकपासून वाचण्यासाठी हे वापरतात. हॅकरने आपल्या लॉगिनचा गैरवापर करून परस्पर पेमेंट किंवा डेटा बदलू नये म्हणून प्रत्येक फॉर्ममध्ये एक लपवलेला युनिक टोकन पाठवला जातो आणि सर्व्हर तो तपासतो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">PaymentController.cs: [HttpPost] [ValidateAntiForgeryToken] public async Task&lt;IActionResult&gt; VerifyPayment(...)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: Which HTTP methods should use anti-forgery tokens?</div>
+                <div class="followup-a"><strong>Answer:</strong> "State-changing methods like POST, PUT, and DELETE require anti-forgery tokens; safe idempotent methods like GET do not require them."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION D: SQL SERVER & EF CORE -->
+    <div class="section-banner">
+        <div class="section-title">Section D: Database &amp; Entity Framework Core</div>
+        <div class="section-badge">Part 4 &bull; Q15 to Q17</div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q15</span>
+            <div class="question-text">
+                What is Entity Framework Core and ApplicationDbContext?
+                <div class="question-text-marathi">Entity Framework Core आणि ApplicationDbContext म्हणजे काय?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "Entity Framework Core is an Object-Relational Mapper (ORM) for .NET. It allows developers to work with a database using C# objects instead of writing raw SQL commands. `ApplicationDbContext` is the bridge between our C# entity classes and SQL Server tables. It exposes `DbSet<Booking>`, `DbSet<ParkingSlot>`, and manages database connections, change tracking, and migrations."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    EF Core हे ORM टूल आहे. यामुळे मोठे SQL कोड न लिहिता थेट C# च्या क्लासेस आणि ऑब्जेक्ट्सद्वारे डेटाबेसमध्ये सेव्ह किंवा सर्च करता येते. `ApplicationDbContext` हा डेटाबेसशी जोडणारा मुख्य क्लास आहे.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Data/ApplicationDbContext.cs (inherits DbContext, defines DbSets for Bookings, Payments, etc.)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What does SaveChangesAsync() do?</div>
+                <div class="followup-a"><strong>Answer:</strong> "It tracks all added, modified, or deleted entities in memory and executes the corresponding SQL INSERT, UPDATE, or DELETE statements in the database asynchronously."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q16 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q16</span>
+            <div class="question-text">
+                Explain the database tables and relationships in your project.
+                <div class="question-text-marathi">तुमच्या प्रोजेक्टमधील डेटाबेस टेबल्स आणि त्यांच्यातील नाते (Relationships) सांगा.</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "My project has 5 main tables in SQL Server:
+                    1. Users: Stores customer, admin, and security credentials.
+                    2. ParkingSlots: Stores slot numbers, bay type (Car/Bike), floor, and status.
+                    3. Bookings: Has foreign keys `UserId` and `SlotId` (Many-to-One with Users and Slots).
+                    4. Payments: Has foreign key `BookingId` storing Razorpay transaction details (One-to-One with Bookings).
+                    5. Tickets: Has foreign key `BookingId` storing ticket numbers and vehicle entry/exit timestamps (One-to-One with Bookings)."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    एका युझरचे अनेक बुकिंग असू शकतात (One-to-Many). एका स्लॉटवर वेगवेगळ्या वेळेचे अनेक बुकिंग असू शकतात. एका बुकिंगचे एकच पेमेंट आणि एकच तिकीट असते (One-to-One).
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Models/Booking.cs (Navigation properties: User, ParkingSlot, Payment, Ticket)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What is a Foreign Key?</div>
+                <div class="followup-a"><strong>Answer:</strong> "A foreign key is a column in one table that references the primary key of another table, establishing a relationship and ensuring referential integrity."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q17 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q17</span>
+            <div class="question-text">
+                How do you fetch related data in EF Core? What is .Include()?
+                <div class="question-text-marathi">EF Core मध्ये जोडलेला डेटा (Related Data) कसा आणतात? .Include() काय करते?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "In EF Core, related tables are not loaded automatically to save memory; this is called lazy or non-eager loading. To load related entities in a single SQL query, we use Eager Loading with the `.Include()` and `.ThenInclude()` methods. For example, when viewing a ticket, I used `.Include(t => t.Booking).ThenInclude(b => b.ParkingSlot)` so the ticket screen has slot details without multiple round trips to the database."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    EF Core मध्ये तिकीट शोधताना गाडीचा किंवा स्लॉटचा डेटा आपोआप येत नाही. तो एकाच क्वेरीमध्ये (SQL JOIN सारखा) आणण्यासाठी आपण `.Include()` आणि `.ThenInclude()` वापरतो.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">TicketCheckerController.cs: .Include(t =&gt; t.Booking!).ThenInclude(b =&gt; b.ParkingSlot)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What SQL statement does .Include() generate?</div>
+                <div class="followup-a"><strong>Answer:</strong> "It generates a SQL `LEFT JOIN` statement behind the scenes to fetch related records in a single database round-trip."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION E: GATE CAMERA SCANNER & CHALLENGES -->
+    <div class="section-banner">
+        <div class="section-title">Section E: Gate Security, Barcode Scanner &amp; Challenges</div>
+        <div class="section-badge">Part 5 &bull; Q18 to Q19</div>
+    </div>
+
+    <!-- Q18 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q18</span>
+            <div class="question-text">
+                How does the camera barcode and QR code scanner work on /TicketChecker?
+                <div class="question-text-marathi">/TicketChecker पेजवर कॅमेरा बारकोड आणि QR स्कॅनर कसा काम करतो?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "When the security guard clicks '📷 Open Camera / Scan Barcode', the browser uses JavaScript's `navigator.mediaDevices.getUserMedia` to access the device's webcam with progressive fallbacks. The live video stream is bound to a video element with a red laser viewfinder. I integrated the ZXing JavaScript library, which analyzes video frames in real time. As soon as a Code 128 barcode or QR code is detected, it plays an audio beep, populates the ticket textbox, and auto-submits the form to verify vehicle entry."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    सिक्युरिटी गार्डने बटन दाबल्यावर ब्राऊझर वेबकॅमची परवानगी मागतो. वेबकॅमचा लाईव्ह व्हिडिओ स्क्रीनवर दिसतो. ZXing लायब्ररी फ्रेम बाय फ्रेम स्कॅन करते. बारकोड किंवा QR कोड दिसताच बीप वाजतो, तिकीट नंबर आपोआप बॉक्समध्ये भरला जातो आणि व्हेरिफाय होऊन गाडीची माहिती समोर येते.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Views/TicketChecker/Index.cshtml (ZXing reader, getCameraStream, audio beep, auto-submit)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: How did you prevent repeated duplicate scans of the same ticket?</div>
+                <div class="followup-a"><strong>Answer:</strong> "I used a boolean guard flag `isProcessingScan`. When a valid code is detected, it locks scanning immediately and stops the camera stream before submitting the form."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q19 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q19</span>
+            <div class="question-text">
+                What technical challenges did you face during this project and how did you resolve them?
+                <div class="question-text-marathi">प्रोजेक्ट करताना कोणते तांत्रिक अडथळे आले आणि ते कसे सोडवले?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "One major challenge was webcam compatibility across laptop webcams versus mobile phones. Mobile devices support `{ facingMode: 'environment' }` for the rear camera, but Windows laptop webcams threw an `OverconstrainedError`. I resolved this by writing a multi-tier fallback function in JavaScript that tries the environment camera first, and if not supported, falls back to `{ video: true }`. I also added a 'Scan from Photo' option so guards on desktops without webcams can still scan ticket images directly."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    लॅपटॉपवर कॅमेरा सुरू करताना `OverconstrainedError` येत होता, कारण लॅपटॉपला मोबाईलसारखा बॅक-कॅमेरा नसतो. मी कोडमध्ये मल्टी-टियर फॉलबॅक लॉजिक लिहिले, ज्याने लॅपटॉपच्या फ्रंट कॅमेऱ्याला आपोआप अडॅप्ट केले. तसेच कॅमेरा खराब असल्यास फोटो अपलोड करून स्कॅन करण्याचा पर्यायही दिला.
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">Views/TicketChecker/Index.cshtml (getCameraStream function and Scan from Photo button)</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: What future improvements would you add to this project?</div>
+                <div class="followup-a"><strong>Answer:</strong> "I would add an automated number plate recognition (ANPR) feature using computer vision, and real-time push notifications using SignalR when a parking bay becomes available."</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION F: HR & OWNERSHIP -->
+    <div class="section-banner">
+        <div class="section-title">Section F: HR &amp; Project Ownership</div>
+        <div class="section-badge">Part 6 &bull; Q20</div>
+    </div>
+
+    <!-- Q20 -->
+    <div class="question-card">
+        <div class="question-header">
+            <span class="question-num">Q20</span>
+            <div class="question-text">
+                Did you write this code yourself or use AI tools like Google Antigravity? Can you explain the code?
+                <div class="question-text-marathi">तुम्ही AI वापरले का आणि तुम्हाला कोड समजावून सांगता येतो का?</div>
+            </div>
+        </div>
+        <div class="question-body">
+            <div class="english-box">
+                <div class="box-label english-label">&#128483; Simple English Answer</div>
+                <div class="english-content">
+                    "Yes, I leveraged modern developer tools including Google Antigravity as an AI pair-programmer to accelerate research and debugging. However, I own and understand the entire architecture, data flow, and code line by line. I personally verified the database schema, security validations, Razorpay HMAC-SHA256 signatures, and tested every feature end-to-end. I can explain any controller, method, or query in this project."
+                </div>
+            </div>
+            <div class="marathi-box">
+                <div class="box-label marathi-label">&#128218; मराठीत समजून घ्या</div>
+                <div class="marathi-content">
+                    आजकाल सर्व कंपन्यांमध्ये AI टूल्स वापरली जातात. म्हणून घाबरून खोटे बोलायचे नाही. उत्तर द्यायचे: *"होय, मी कार्यक्षमता वाढवण्यासाठी AI असिस्टंटचा वापर केला, पण प्रोजेक्टचे संपूर्ण आर्किटेक्चर, कोड फ्लो आणि डेटाबेस मी स्वतः समजून घेतला आहे आणि मी कोणत्याही फाईलचा कोड समजावून सांगू शकतो."*
+                </div>
+            </div>
+            <div class="project-ref-box">
+                <span class="ref-label">Project Reference:</span>
+                <span class="ref-code">All models, controllers, and services in OnlineParkingManagementSystem</span>
+            </div>
+            <div class="followup-box">
+                <div class="followup-q">&#10148; Possible Follow-up: Why should we hire you as a fresher?</div>
+                <div class="followup-a"><strong>Answer:</strong> "I have a strong foundation in C# and .NET Core, hands-on experience building a real full-stack project with payments and hardware camera integration, and a high willingness to learn and contribute to your team from day one."</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

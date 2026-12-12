@@ -1,0 +1,187 @@
+﻿@model OnlineParkingManagementSystem.ViewModels.BookingCreateViewModel
+@{
+    ViewData["Title"] = "Book Parking Slot";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-primary text-white py-3 rounded-top-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0 fw-bold">
+                            <i class="bi bi-calendar2-plus-fill me-2"></i>Book Parking Slot
+                        </h4>
+                        <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+                            Slot: @Model.SlotNumber
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Unable to proceed with booking:</strong>
+                            <div asp-validation-summary="All" class="mt-2 text-danger small"></div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <!-- Selected Slot Summary Banner -->
+                    <div class="p-3 mb-4 bg-light rounded-3 border d-flex flex-wrap justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold">Selected Bay</span>
+                            <h5 class="fw-bold mb-0 text-primary">@Model.SlotNumber <small class="text-muted fs-6">(@Model.LocationFloor)</small></h5>
+                        </div>
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold">Hourly Rate</span>
+                            <h5 class="fw-bold mb-0 text-success" id="bannerRate">&#8377;@Model.HourlyRate.ToString("N2") <small class="text-muted fs-6">/ hr</small></h5>
+                        </div>
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold">Vehicle Allowed</span>
+                            <h5 class="fw-bold mb-0 text-dark">@Model.VehicleType</h5>
+                        </div>
+                    </div>
+
+                    <form asp-action="Create" method="post" id="bookingForm" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="SlotId" id="slotIdInput" />
+                        <input type="hidden" asp-for="HourlyRate" id="hourlyRateInput" />
+                        <input type="hidden" asp-for="SlotNumber" />
+                        <input type="hidden" asp-for="LocationFloor" />
+
+                        <!-- Slot Dropdown if user wishes to change -->
+                        <div class="mb-3">
+                            <label asp-for="SlotId" class="form-label fw-semibold"></label>
+                            <select asp-for="SlotId" asp-items="Model.AvailableSlotsList" class="form-select" id="slotSelect">
+                            </select>
+                            <span asp-validation-for="SlotId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="VehicleNumber" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-card-heading"></i></span>
+                                    <input asp-for="VehicleNumber" class="form-control text-uppercase" placeholder="e.g. MH12AB1234" autofocus />
+                                </div>
+                                <span asp-validation-for="VehicleNumber" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="VehicleType" class="form-label fw-semibold"></label>
+                                <select asp-for="VehicleType" class="form-select">
+                                    <option value="Car">Car / Four Wheeler</option>
+                                    <option value="Bike">Bike / Two Wheeler</option>
+                                    <option value="SUV">SUV / Premium</option>
+                                </select>
+                                <span asp-validation-for="VehicleType" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="BookingDate" class="form-label fw-semibold"></label>
+                                <input asp-for="BookingDate" class="form-control" type="date" id="bookingDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="BookingDate" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="EntryTime" class="form-label fw-semibold"></label>
+                                <input asp-for="EntryTime" class="form-control" type="time" id="entryTime" />
+                                <span asp-validation-for="EntryTime" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="ExitTime" class="form-label fw-semibold"></label>
+                                <input asp-for="ExitTime" class="form-control" type="time" id="exitTime" />
+                                <span asp-validation-for="ExitTime" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Live Calculation Summary Card -->
+                        <div class="card bg-primary-subtle border-primary-subtle rounded-3 p-4 mb-4">
+                            <h6 class="fw-bold text-primary mb-3">
+                                <i class="bi bi-calculator-fill me-2"></i>Parking Price Calculation Rules &amp; Breakdown
+                            </h6>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Calculated Duration:</span>
+                                <span class="fw-bold text-dark" id="displayDuration">@Model.DurationHours Hours</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Hourly Rate Applied:</span>
+                                <span class="fw-bold text-dark" id="displayRate">&#8377;@Model.HourlyRate.ToString("N2") / hr</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2 text-success" id="discountRow" style="display:none;">
+                                <span>Long Stay Discount (10% for 6+ hrs):</span>
+                                <span class="fw-bold" id="displayDiscount">-&#8377;0.00</span>
+                            </div>
+                            <hr class="my-2" />
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold text-dark">Total Payable Amount:</span>
+                                <span class="fs-3 fw-bold text-primary" id="displayTotal">&#8377;@Model.TotalAmount.ToString("N2")</span>
+                            </div>
+                            <small class="text-muted mt-2 d-block">
+                                <i class="bi bi-info-circle me-1"></i>Pricing Rule: Minimum 1 hour charge. Partial hours rounded up.
+                            </small>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <a asp-controller="Parking" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="bi bi-arrow-left me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg flex-grow-1 shadow-sm">
+                                <i class="bi bi-credit-card-2-front me-2"></i> Proceed to Pay with Razorpay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        async function fetchCalculatedPrice() {
+            const slotId = document.getElementById("slotIdInput").value;
+            const entryVal = document.getElementById("entryTime").value;
+            const exitVal = document.getElementById("exitTime").value;
+
+            if (!slotId || !entryVal || !exitVal) return;
+
+            try {
+                const response = await fetch(`/Booking/CalculatePrice?slotId=${slotId}&entryTime=${encodeURIComponent(entryVal)}&exitTime=${encodeURIComponent(exitVal)}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById("displayDuration").innerText = data.durationText;
+                    document.getElementById("displayRate").innerText = data.formattedRate + " / hr";
+                    document.getElementById("bannerRate").innerHTML = data.formattedRate + ' <small class="text-muted fs-6">/ hr</small>';
+                    document.getElementById("displayTotal").innerText = data.formattedFinal;
+
+                    const discountRow = document.getElementById("discountRow");
+                    if (data.discount > 0) {
+                        discountRow.style.display = "flex";
+                        document.getElementById("displayDiscount").innerText = data.formattedDiscount;
+                    } else {
+                        discountRow.style.display = "none";
+                    }
+                }
+            } catch (err) {
+                console.error("Pricing API error", err);
+            }
+        }
+
+        document.getElementById("entryTime").addEventListener("change", fetchCalculatedPrice);
+        document.getElementById("exitTime").addEventListener("change", fetchCalculatedPrice);
+
+        document.getElementById("slotSelect").addEventListener("change", function() {
+            document.getElementById("slotIdInput").value = this.value;
+            fetchCalculatedPrice();
+        });
+
+        // Initial trigger
+        fetchCalculatedPrice();
+    </script>
+}

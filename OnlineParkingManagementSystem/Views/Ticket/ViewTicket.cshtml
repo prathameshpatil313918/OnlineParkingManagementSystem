@@ -1,0 +1,252 @@
+@model OnlineParkingManagementSystem.Models.Ticket
+@{
+    ViewData["Title"] = "Parking Ticket #" + Model.TicketNumber;
+    var booking = Model.Booking!;
+}
+
+<style>
+    @@media print {
+        body {
+            background-color: #fff !important;
+        }
+        header, footer, .no-print {
+            display: none !important;
+        }
+        .ticket-card {
+            border: 2px solid #000 !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Top Action Toolbar -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to My Bookings
+        </a>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-primary shadow-sm">
+                <i class="bi bi-printer-fill me-1"></i> Print / Download PDF
+            </button>
+            <a asp-controller="Parking" asp-action="Index" class="btn btn-outline-success">
+                <i class="bi bi-plus-circle me-1"></i> Book Another Slot
+            </a>
+        </div>
+    </div>
+
+    <!-- Ticket Container -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden ticket-card">
+                <!-- Header -->
+                <div class="card-header bg-primary text-white p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-p-square-fill fs-3 text-warning"></i>
+                                <h3 class="fw-bold mb-0">Online Parking Ticket</h3>
+                            </div>
+                            <small class="text-white-50">Official Electronic Parking Pass &amp; Gate Verification Receipt</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-warning text-dark px-3 py-2 fs-6 fw-bold text-uppercase">
+                                @booking.PaymentStatus
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <!-- Ticket Highlight Bar -->
+                    <div class="row g-3 mb-4 p-3 bg-light rounded-3 border align-items-center text-center text-md-start">
+                        <div class="col-md-4">
+                            <span class="text-muted small text-uppercase fw-bold">Ticket Number</span>
+                            <h5 class="fw-bold text-primary mb-0">@Model.TicketNumber</h5>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <span class="text-muted small text-uppercase fw-bold">Reserved Slot</span>
+                            <h3 class="fw-bold text-dark mb-0">@booking.ParkingSlot?.SlotNumber</h3>
+                            <small class="text-muted">(@booking.ParkingSlot?.LocationFloor)</small>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <span class="text-muted small text-uppercase fw-bold">Paid Fee</span>
+                            <h4 class="fw-bold text-success mb-0">&#8377;@booking.TotalAmount.ToString("N2")</h4>
+                        </div>
+                    </div>
+
+                    <!-- Details Grid -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-muted text-uppercase small mb-3 border-bottom pb-2">
+                                <i class="bi bi-person-fill text-primary me-1"></i> Customer &amp; Vehicle Information
+                            </h6>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Customer Name:</span>
+                                    <span class="fw-semibold">@booking.User?.Name</span>
+                                </li>
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Contact Mobile:</span>
+                                    <span class="fw-semibold">@booking.User?.MobileNumber</span>
+                                </li>
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Vehicle Number:</span>
+                                    <span class="fw-bold text-dark">@booking.VehicleNumber</span>
+                                </li>
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Vehicle Type:</span>
+                                    <span class="badge bg-secondary">@booking.VehicleType</span>
+                                </li>
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Booking Reference:</span>
+                                    <span class="fw-semibold">#@booking.BookingId</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-muted text-uppercase small mb-3 border-bottom pb-2">
+                                <i class="bi bi-clock-fill text-primary me-1"></i> Schedule &amp; Gate Verification
+                            </h6>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Booking Date:</span>
+                                    <span class="fw-semibold">@booking.BookingDate.ToString("dd MMM yyyy")</span>
+                                </li>
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Scheduled Entry:</span>
+                                    <span class="fw-semibold text-success">@booking.EntryTime.ToString("hh:mm tt")</span>
+                                </li>
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Scheduled Exit:</span>
+                                    <span class="fw-semibold text-danger">@booking.ExitTime.ToString("hh:mm tt")</span>
+                                </li>
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Duration:</span>
+                                    <span class="fw-semibold">@booking.DurationHours Hours</span>
+                                </li>
+                                <li class="mb-2 d-flex justify-content-between">
+                                    <span class="text-muted">Gate Entry Status:</span>
+                                    @if (Model.IsVehicleEntered)
+                                    {
+                                        <span class="badge bg-success">Vehicle Inside (@Model.VehicleEnteredAt?.ToString("hh:mm tt"))</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Pending Gate Entry</span>
+                                    }
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Payment Transaction Note -->
+                    @if (booking.Payment != null)
+                    {
+                        <div class="p-3 bg-light rounded-3 border mb-4">
+                            <div class="row small text-muted">
+                                <div class="col-sm-6">
+                                    <span><strong>Payment Gateway:</strong> Razorpay</span><br />
+                                    <span><strong>Payment ID:</strong> @(booking.Payment.RazorpayPaymentId ?? "N/A")</span>
+                                </div>
+                                <div class="col-sm-6 text-sm-end">
+                                    <span><strong>Order ID:</strong> @booking.Payment.RazorpayOrderId</span><br />
+                                    <span><strong>Paid On:</strong> @booking.Payment.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- QR / Barcode Verification Zone -->
+                    <div class="p-4 border rounded-3 text-center bg-light">
+                        <span class="text-muted small text-uppercase fw-bold d-block mb-3">Official Gate Security Verification Pass (Code 128 &amp; QR)</span>
+                        <div class="row justify-content-center align-items-center g-3">
+                            <!-- Real Code 128 Barcode -->
+                            <div class="col-md-7">
+                                <div class="p-3 bg-white rounded-3 border shadow-sm text-center">
+                                    <svg id="ticketBarcodeSvg" class="w-100" style="max-height: 80px;"></svg>
+                                    <div class="font-monospace fw-bold text-dark mt-1 small">
+                                        @Model.TicketNumber
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Real QR Code -->
+                            <div class="col-md-4">
+                                <div class="p-3 bg-white rounded-3 border shadow-sm text-center d-inline-block">
+                                    <div id="ticketQrCode" class="d-flex justify-content-center"></div>
+                                    <div class="small text-muted mt-1" style="font-size: 0.75rem;">Fast Optical QR</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-3 mb-0">
+                            Present this digital ticket or printed pass at the parking gate for instant camera / optical barcode verification.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white text-center py-3 border-top text-muted small">
+                    Online Parking Management System &copy; @DateTime.Now.Year &bull; Customer Support: support@onlineparking.com
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Barcode and QR Code Rendering Libraries -->
+    <script src="~/lib/jsbarcode/JsBarcode.all.min.js"></script>
+    <script>
+        if (typeof JsBarcode === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script>');
+        }
+    </script>
+
+    <script src="~/lib/qrcode/qrcode.min.js"></script>
+    <script>
+        if (typeof QRCode === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script>');
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ticketCode = "@Model.TicketNumber";
+
+            // 1. Generate Crisp Code 128 Barcode
+            try {
+                if (typeof JsBarcode !== 'undefined') {
+                    JsBarcode("#ticketBarcodeSvg", ticketCode, {
+                        format: "CODE128",
+                        lineColor: "#000000",
+                        width: 2,
+                        height: 55,
+                        displayValue: false,
+                        margin: 4
+                    });
+                }
+            } catch (err) {
+                console.error("Barcode generation error:", err);
+            }
+
+            // 2. Generate High-Contrast QR Code
+            try {
+                const qrContainer = document.getElementById("ticketQrCode");
+                if (qrContainer && typeof QRCode !== 'undefined') {
+                    new QRCode(qrContainer, {
+                        text: ticketCode,
+                        width: 90,
+                        height: 90,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                }
+            } catch (err) {
+                console.error("QR code generation error:", err);
+            }
+        });
+    </script>
+}

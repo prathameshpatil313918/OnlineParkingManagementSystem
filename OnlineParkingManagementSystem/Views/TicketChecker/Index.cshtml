@@ -1,0 +1,935 @@
+@model OnlineParkingManagementSystem.ViewModels.TicketCheckerDashboardViewModel
+@{
+    ViewData["Title"] = "Gate Security - Ticket Verification";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-upc-scan text-primary me-2"></i>Gate Security & Vehicle Verification
+            </h2>
+            <p class="text-muted mb-0">Search tickets, record vehicle entry/exit, manage bay occupancy and monitor gate traffic</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <span class="badge bg-dark px-3 py-2 fs-6">
+                <i class="bi bi-clock me-1"></i> @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")
+            </span>
+        </div>
+    </div>
+
+    <!-- Live Gate Metrics -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary">
+                        <i class="bi bi-calendar-event fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">Today's Bookings</div>
+                        <div class="fs-3 fw-bold text-dark">@Model.TodayTotalBookings</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-warning bg-opacity-10 p-3 me-3 text-warning">
+                        <i class="bi bi-hourglass-split fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">Awaiting Arrival</div>
+                        <div class="fs-3 fw-bold text-warning">@Model.PendingArrivalsCount</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 text-success">
+                        <i class="bi bi-p-square-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">Currently Parked</div>
+                        <div class="fs-3 fw-bold text-success">@Model.CurrentlyParkedCount</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="rounded-circle bg-secondary bg-opacity-10 p-3 me-3 text-secondary">
+                        <i class="bi bi-box-arrow-right fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-semibold text-uppercase">Exited Today</div>
+                        <div class="fs-3 fw-bold text-secondary">@Model.ExitedTodayCount</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gate Search Bar -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-search me-2 text-primary"></i>Scan or Search Ticket</h5>
+                <small class="text-muted">Enter ticket number or scan ticket barcode / QR code using camera</small>
+            </div>
+            <form asp-action="Search" method="post" id="ticketSearchForm" class="row g-2 align-items-center">
+                @Html.AntiForgeryToken()
+                <div class="col-md-6 col-lg-7">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-upc text-muted"></i>
+                        </span>
+                        <input type="text" id="ticketSearchInput" name="searchTerm" class="form-control bg-light border-start-0 text-uppercase"
+                               placeholder="Scan Barcode or Enter Ticket # (e.g. TKT-2026...), Vehicle #, or Booking ID"
+                               value="@Model.SearchTerm" autofocus required />
+                    </div>
+                </div>
+                <div class="col-md-3 col-lg-2 d-grid">
+                    <button type="submit" id="btnVerifyTicket" class="btn btn-primary btn-lg fw-semibold">
+                        <i class="bi bi-shield-check me-1"></i> Verify Ticket
+                    </button>
+                </div>
+                <div class="col-md-3 col-lg-3 d-grid">
+                    <button type="button" id="btnToggleCamera" class="btn btn-dark btn-lg fw-semibold shadow-sm text-nowrap">
+                        <i class="bi bi-camera-fill me-1 text-warning"></i> 📷 Open Camera / Scan Barcode
+                    </button>
+                </div>
+            </form>
+            @if (!string.IsNullOrEmpty(Model.SearchTerm))
+            {
+                <div class="mt-2 d-flex align-items-center justify-content-between">
+                    <small class="text-muted">Showing results for: <strong class="text-dark">@Model.SearchTerm</strong></small>
+                    <a asp-action="Index" class="btn btn-sm btn-link text-decoration-none">Clear Search</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Live Barcode & QR Camera Scanner Interface Card -->
+    <div id="cameraScannerCard" class="card border-primary border-2 shadow rounded-4 mb-4 bg-white d-none">
+        <div class="card-header bg-dark text-white py-3 px-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <span id="cameraLiveBadge" class="badge bg-danger rounded-pill px-2 py-1 pulse-indicator">
+                    <i class="bi bi-record-circle-fill me-1"></i>LIVE SCANNER
+                </span>
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-camera-video me-1 text-warning"></i> Optical Ticket Scanner (Code 128 / Code 39 / QR)
+                </h5>
+            </div>
+            <button type="button" id="btnCloseScannerHeader" class="btn btn-sm btn-outline-light" title="Close Camera Scanner">
+                <i class="bi bi-x-lg me-1"></i> Close
+            </button>
+        </div>
+
+        <div class="card-body p-4">
+            <!-- Camera Selection & Action Controls -->
+            <div class="row g-3 align-items-center mb-3">
+                <div class="col-md-5">
+                    <label for="cameraSelect" class="form-label small fw-bold text-muted mb-1">
+                        <i class="bi bi-webcam me-1"></i>Select Device Camera:
+                    </label>
+                    <select id="cameraSelect" class="form-select border-primary shadow-sm">
+                        <option value="">Default / Auto Camera</option>
+                    </select>
+                </div>
+                <div class="col-md-7 text-md-end pt-md-3">
+                    <div class="btn-group shadow-sm me-2" role="group">
+                        <button type="button" id="btnStartCamera" class="btn btn-success fw-semibold">
+                            <i class="bi bi-play-circle-fill me-1"></i> Start Camera
+                        </button>
+                        <button type="button" id="btnStopCamera" class="btn btn-warning text-dark fw-semibold" disabled>
+                            <i class="bi bi-pause-circle-fill me-1"></i> Stop Camera
+                        </button>
+                        <button type="button" id="btnCloseCamera" class="btn btn-secondary fw-semibold">
+                            <i class="bi bi-x-circle me-1"></i> Close Scanner
+                        </button>
+                    </div>
+                    <!-- Photo / Image upload scanner fallback button -->
+                    <button type="button" id="btnUploadTrigger" class="btn btn-outline-primary fw-semibold shadow-sm mt-2 mt-sm-0" title="Scan ticket barcode from an image or screenshot">
+                        <i class="bi bi-file-earmark-image me-1"></i> Scan from Photo
+                    </button>
+                    <input type="file" id="ticketFileInput" accept="image/*" class="d-none" />
+                </div>
+            </div>
+
+            <!-- Status Alert Message Banner -->
+            <div id="scannerMessage" class="alert alert-info py-2 px-3 small mb-3 d-flex align-items-center justify-content-between">
+                <div id="scannerMessageContent">
+                    <i class="bi bi-info-circle me-1"></i> Align the parking ticket's barcode or QR code inside the viewfinder rectangle below.
+                </div>
+                <span id="scannerFormatBadge" class="badge bg-secondary text-uppercase ms-2 d-none"></span>
+            </div>
+
+            <!-- Viewfinder Viewport -->
+            <div class="position-relative mx-auto rounded-3 overflow-hidden bg-black shadow" style="max-width: 640px; min-height: 380px; max-height: 480px;">
+                <!-- Live Video Element -->
+                <video id="scannerVideo" class="w-100 h-100" style="object-fit: cover; display: block;" playsinline muted></video>
+
+                <!-- Animated Laser & Viewfinder Reticle Overlay -->
+                <div id="scannerOverlay" class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center" style="pointer-events: none;">
+                    <div class="scanner-viewfinder position-relative rounded-3" style="width: 84%; height: 60%; border: 2px dashed rgba(13, 110, 253, 0.9); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);">
+                        <div class="scanner-laser"></div>
+                        <div class="position-absolute bottom-0 start-50 translate-middle-x mb-2 text-white bg-dark bg-opacity-75 px-3 py-1 rounded-pill small fw-semibold text-center text-nowrap" style="font-size: 0.75rem;">
+                            Point at Ticket Code 128 / Code 39 / QR
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Camera Offline / Stopped Placeholder -->
+                <div id="cameraPlaceholder" class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center text-white bg-dark">
+                    <i class="bi bi-camera-video-off display-4 text-muted mb-2"></i>
+                    <p class="mb-1 text-white-50 fw-semibold">Camera is idle or stopped</p>
+                    <small class="text-muted">Click "Start Camera" above to begin scanning</small>
+                </div>
+            </div>
+
+            <!-- Supported Barcode Badges -->
+            <div class="mt-3 text-center">
+                <small class="text-muted me-2">Automatic multi-format detection:</small>
+                <span class="badge bg-light text-dark border me-1"><i class="bi bi-upc me-1"></i>Code 128</span>
+                <span class="badge bg-light text-dark border me-1"><i class="bi bi-qr-code me-1"></i>QR Code</span>
+                <span class="badge bg-light text-dark border me-1">Code 39</span>
+                <span class="badge bg-light text-dark border me-1">EAN-13</span>
+                <span class="badge bg-light text-dark border">UPC</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Results Section (If search was executed) -->
+    @if (!string.IsNullOrEmpty(Model.SearchTerm))
+    {
+        <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
+            <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark">
+                    <i class="bi bi-list-check me-2 text-primary"></i>Search Matches (@Model.SearchResults.Count found)
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.SearchResults.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-exclamation-circle fs-1 d-block mb-2 text-warning"></i>
+                        <h5>No tickets found matching "@Model.SearchTerm"</h5>
+                        <p class="small mb-0">Please re-check the ticket number, vehicle registration number, or booking reference.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small text-uppercase text-muted">
+                                <tr>
+                                    <th>Ticket #</th>
+                                    <th>Customer / Phone</th>
+                                    <th>Slot & Floor</th>
+                                    <th>Vehicle #</th>
+                                    <th>Booking Window</th>
+                                    <th>Payment</th>
+                                    <th>Gate Status</th>
+                                    <th class="text-end pe-4">Gate Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var t in Model.SearchResults)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="fw-bold text-primary">@t.TicketNumber</span>
+                                            <div class="small text-muted">Ref: #@t.BookingId</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold">@(t.Booking?.User?.Name ?? "Guest")</div>
+                                            <small class="text-muted">@(t.Booking?.User?.MobileNumber ?? "N/A")</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary fs-6">@(t.Booking?.ParkingSlot?.SlotNumber ?? "N/A")</span>
+                                            <div class="small text-muted">@(t.Booking?.ParkingSlot?.LocationFloor ?? "")</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-dark">@(t.Booking?.VehicleNumber ?? "N/A")</span>
+                                            <small class="d-block text-muted">@(t.Booking?.VehicleType ?? "Car")</small>
+                                        </td>
+                                        <td>
+                                            <div>@t.Booking?.BookingDate.ToString("dd MMM yyyy")</div>
+                                            <small class="text-muted">@t.Booking?.EntryTime.ToString("hh:mm tt") - @t.Booking?.ExitTime.ToString("hh:mm tt")</small>
+                                        </td>
+                                        <td>
+                                            @if (t.Booking?.PaymentStatus == "Success")
+                                            {
+                                                <span class="badge bg-success">PAID (&#8377;@t.Booking.TotalAmount.ToString("N2"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">@t.Booking?.PaymentStatus</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (t.IsVehicleExited)
+                                            {
+                                                <span class="badge bg-secondary">EXITED</span>
+                                                <small class="d-block text-muted">@t.VehicleExitedAt?.ToString("hh:mm tt")</small>
+                                            }
+                                            else if (t.IsVehicleEntered)
+                                            {
+                                                <span class="badge bg-success">INSIDE PARKED</span>
+                                                <small class="d-block text-muted">In: @t.VehicleEnteredAt?.ToString("hh:mm tt")</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">AWAITING ENTRY</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <div class="d-inline-flex gap-1 align-items-center">
+                                                @if (!t.IsVehicleEntered && t.Booking?.PaymentStatus == "Success")
+                                                {
+                                                    <form asp-action="MarkEntry" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="ticketId" value="@t.TicketId" />
+                                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                                        <button type="submit" class="btn btn-sm btn-success" title="Mark Vehicle Entry">
+                                                            <i class="bi bi-box-arrow-in-right me-1"></i>Gate In
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else if (t.IsVehicleEntered && !t.IsVehicleExited)
+                                                {
+                                                    <form asp-action="MarkExit" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="ticketId" value="@t.TicketId" />
+                                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                                        <button type="submit" class="btn btn-sm btn-danger" title="Mark Vehicle Exit">
+                                                            <i class="bi bi-box-arrow-right me-1"></i>Gate Out
+                                                        </button>
+                                                    </form>
+                                                }
+                                                <a asp-action="Details" asp-route-id="@t.TicketId" class="btn btn-sm btn-outline-primary" title="View Full Ticket Details">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Today's Active Tickets -->
+    <div class="card border-0 shadow-sm rounded-3 bg-white">
+        <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-dark">
+                <i class="bi bi-clock-history me-2 text-primary"></i>Today's Bookings & Ticket Log
+            </h5>
+            <span class="badge bg-primary">Today (@Model.TodayTickets.Count records)</span>
+        </div>
+        <div class="card-body p-0">
+            @if (!Model.TodayTickets.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-receipt-cutoff fs-1 d-block mb-2"></i>
+                    <p class="mb-0">No tickets generated for today yet.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th>Ticket #</th>
+                                <th>Vehicle #</th>
+                                <th>Bay / Slot</th>
+                                <th>Customer</th>
+                                <th>Time Slot</th>
+                                <th>Payment</th>
+                                <th>Gate Status</th>
+                                <th class="text-end pe-4">Gate Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model.TodayTickets)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="fw-bold text-primary">@t.TicketNumber</span>
+                                        <div class="small text-muted">Ref: #@t.BookingId</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-dark">@(t.Booking?.VehicleNumber ?? "N/A")</span>
+                                        <small class="d-block text-muted">@(t.Booking?.VehicleType ?? "Car")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">@(t.Booking?.ParkingSlot?.SlotNumber ?? "N/A")</span>
+                                        <div class="small text-muted">@(t.Booking?.ParkingSlot?.LocationFloor ?? "")</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@(t.Booking?.User?.Name ?? "Guest")</div>
+                                        <small class="text-muted">@(t.Booking?.User?.MobileNumber ?? "N/A")</small>
+                                    </td>
+                                    <td>
+                                        <div>@t.Booking?.BookingDate.ToString("dd MMM yyyy")</div>
+                                        <small class="text-muted">@t.Booking?.EntryTime.ToString("hh:mm tt") - @t.Booking?.ExitTime.ToString("hh:mm tt")</small>
+                                    </td>
+                                    <td>
+                                        @if (t.Booking?.PaymentStatus == "Success")
+                                        {
+                                            <span class="badge bg-success">PAID</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">@t.Booking?.PaymentStatus</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (t.IsVehicleExited)
+                                        {
+                                            <span class="badge bg-secondary">EXITED</span>
+                                        }
+                                        else if (t.IsVehicleEntered)
+                                        {
+                                            <span class="badge bg-success">INSIDE PARKED</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">AWAITING ENTRY</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-inline-flex gap-1 align-items-center">
+                                            @if (!t.IsVehicleEntered && t.Booking?.PaymentStatus == "Success")
+                                            {
+                                                <form asp-action="MarkEntry" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="ticketId" value="@t.TicketId" />
+                                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                                    <button type="submit" class="btn btn-sm btn-success" title="Mark Vehicle Entry">
+                                                        <i class="bi bi-box-arrow-in-right me-1"></i>Gate In
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (t.IsVehicleEntered && !t.IsVehicleExited)
+                                            {
+                                                <form asp-action="MarkExit" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="ticketId" value="@t.TicketId" />
+                                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Mark Vehicle Exit">
+                                                        <i class="bi bi-box-arrow-right me-1"></i>Gate Out
+                                                    </button>
+                                                </form>
+                                            }
+                                            <a asp-action="Details" asp-route-id="@t.TicketId" class="btn btn-sm btn-outline-primary" title="View Full Ticket Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .pulse-indicator {
+        animation: pulseAnimation 1.5s infinite;
+    }
+    @@keyframes pulseAnimation {
+        0% { opacity: 1; }
+        50% { opacity: 0.35; }
+        100% { opacity: 1; }
+    }
+    .scanner-viewfinder {
+        position: relative;
+    }
+    .scanner-laser {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(to right, transparent, #ff3838, #ffc107, #ff3838, transparent);
+        box-shadow: 0 0 8px rgba(255, 56, 56, 0.9);
+        animation: laserScan 2s infinite ease-in-out;
+    }
+    @@keyframes laserScan {
+        0% { top: 6%; }
+        50% { top: 92%; }
+        100% { top: 6%; }
+    }
+</style>
+
+@section Scripts {
+    <!-- ZXing MultiFormat Barcode Scanning Library -->
+    <script src="~/lib/zxing/zxing.min.js"></script>
+    <script>
+        if (typeof ZXing === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/@@zxing/library@@0.21.3/umd/index.min.js"><\/script>');
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // State
+            let codeReader = null;
+            let selectedDeviceId = null;
+            let isScanning = false;
+            let isProcessingScan = false;
+
+            // UI Elements
+            const scannerCard = document.getElementById('cameraScannerCard');
+            const btnToggle = document.getElementById('btnToggleCamera');
+            const btnStart = document.getElementById('btnStartCamera');
+            const btnStop = document.getElementById('btnStopCamera');
+            const btnClose = document.getElementById('btnCloseCamera');
+            const btnCloseHeader = document.getElementById('btnCloseScannerHeader');
+            const btnUpload = document.getElementById('btnUploadTrigger');
+            const fileInput = document.getElementById('ticketFileInput');
+            const cameraSelect = document.getElementById('cameraSelect');
+            const videoElem = document.getElementById('scannerVideo');
+            const placeholder = document.getElementById('cameraPlaceholder');
+            const overlay = document.getElementById('scannerOverlay');
+            const messageBox = document.getElementById('scannerMessage');
+            const messageContent = document.getElementById('scannerMessageContent');
+            const formatBadge = document.getElementById('scannerFormatBadge');
+            const searchInput = document.getElementById('ticketSearchInput');
+            const searchForm = document.getElementById('ticketSearchForm');
+
+            let currentStream = null;
+
+            // HTML escape helper
+            function escapeHtml(str) {
+                if (!str) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            // Message helper
+            function showMessage(html, type, badge) {
+                if (!messageBox || !messageContent) return;
+                messageBox.className = 'alert py-2 px-3 small mb-3 d-flex align-items-center justify-content-between alert-' + (type || 'info');
+                messageContent.innerHTML = html;
+                if (badge && formatBadge) {
+                    formatBadge.textContent = badge;
+                    formatBadge.classList.remove('d-none');
+                } else if (formatBadge) {
+                    formatBadge.classList.add('d-none');
+                }
+            }
+
+            // Audio Beep Feedback (Web Audio API)
+            function playBeep() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.35, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.18);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.2);
+                } catch (e) {
+                    // Audio feedback optional
+                }
+            }
+
+            // Initialize ZXing Reader
+            function initReader() {
+                if (codeReader) return true;
+
+                if (typeof ZXing === 'undefined') {
+                    showMessage('<strong>Scanner Library Loading Error:</strong> Could not load ZXing scanner library. Please refresh.', 'danger');
+                    return false;
+                }
+
+                try {
+                    const hints = new Map();
+                    // Code 128 (Parking Ticket standard), QR Code, Code 39, EAN, UPC
+                    const formats = [
+                        ZXing.BarcodeFormat.CODE_128,
+                        ZXing.BarcodeFormat.QR_CODE,
+                        ZXing.BarcodeFormat.CODE_39,
+                        ZXing.BarcodeFormat.EAN_13,
+                        ZXing.BarcodeFormat.EAN_8,
+                        ZXing.BarcodeFormat.UPC_A,
+                        ZXing.BarcodeFormat.UPC_E
+                    ];
+                    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+                    codeReader = new ZXing.BrowserMultiFormatReader(hints);
+                    return true;
+                } catch (err) {
+                    console.error('Failed to initialize ZXing:', err);
+                    showMessage('Failed to initialize optical reader: ' + err.message, 'danger');
+                    return false;
+                }
+            }
+
+            // Progressive WebRTC stream acquisition (prevents OverconstrainedError on PC/laptop webcams)
+            async function getCameraStream(preferredDeviceId) {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Your browser does not support camera capture (getUserMedia is unavailable).");
+                }
+
+                // 1. If explicit valid device ID selected from dropdown
+                if (preferredDeviceId && preferredDeviceId !== 'default' && preferredDeviceId !== '') {
+                    try {
+                        return await navigator.mediaDevices.getUserMedia({
+                            video: { deviceId: { exact: preferredDeviceId } }
+                        });
+                    } catch (e1) {
+                        console.warn("Exact deviceId constraint failed, trying loose deviceId:", e1);
+                        try {
+                            return await navigator.mediaDevices.getUserMedia({
+                                video: { deviceId: preferredDeviceId }
+                            });
+                        } catch (e2) {
+                            console.warn("Loose deviceId failed, falling back to auto camera:", e2);
+                        }
+                    }
+                }
+
+                // 2. Try with ideal environment camera (mobile back camera), loose constraint
+                try {
+                    return await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: { ideal: "environment" },
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        }
+                    });
+                } catch (e3) {
+                    console.warn("Ideal environment camera constraint failed, trying standard video: true...", e3);
+                }
+
+                // 3. Universal standard video constraint (Works on ALL Windows laptops, USB webcams, Mac, desktops)
+                try {
+                    return await navigator.mediaDevices.getUserMedia({
+                        video: true
+                    });
+                } catch (e4) {
+                    console.warn("Basic video: true failed, trying minimum resolution fallback...", e4);
+                }
+
+                // 4. Minimum resolution fallback
+                return await navigator.mediaDevices.getUserMedia({
+                    video: { width: { min: 320 }, height: { min: 240 } }
+                });
+            }
+
+            // Populate camera devices dropdown (called after stream is active so device labels are visible)
+            async function refreshCameraList() {
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const videoDevices = devices.filter(d => d.kind === 'videoinput');
+
+                    if (videoDevices.length > 0) {
+                        const currentVal = cameraSelect.value;
+                        cameraSelect.innerHTML = '<option value="">Default / Auto Camera</option>';
+
+                        videoDevices.forEach((dev, idx) => {
+                            const opt = document.createElement('option');
+                            opt.value = dev.deviceId;
+                            opt.text = dev.label || `Camera ${idx + 1}`;
+                            if (currentVal && dev.deviceId === currentVal) {
+                                opt.selected = true;
+                            }
+                            cameraSelect.appendChild(opt);
+                        });
+                    }
+                } catch (e) {
+                    console.warn("Could not enumerate camera devices:", e);
+                }
+            }
+
+            // Start Camera
+            async function startCamera() {
+                if (isScanning) return;
+                if (!initReader()) return;
+
+                // Check secure context
+                const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                if (!window.isSecureContext && !isLocal) {
+                    showMessage('<strong>Insecure Origin:</strong> Browser camera access requires HTTPS or localhost under WebRTC security rules.', 'danger');
+                    return;
+                }
+
+                isProcessingScan = false;
+                showMessage('<i class="bi bi-camera me-1"></i> Requesting camera access... Please allow camera permission if prompted by browser.', 'info');
+
+                try {
+                    // Stop previous stream if any
+                    stopCamera();
+
+                    const requestedId = (cameraSelect && cameraSelect.value) ? cameraSelect.value : null;
+                    currentStream = await getCameraStream(requestedId);
+
+                    if (!currentStream) {
+                        throw new Error("Unable to obtain video stream from device camera.");
+                    }
+
+                    // Attach stream to video element
+                    videoElem.srcObject = currentStream;
+                    videoElem.setAttribute("playsinline", "true");
+                    videoElem.setAttribute("muted", "true");
+                    await videoElem.play().catch(e => console.warn("Video play error:", e));
+
+                    // Start continuous decoding on active stream
+                    codeReader.decodeFromStream(currentStream, videoElem, (result, err) => {
+                        if (result) {
+                            handleBarcodeResult(result);
+                        }
+                        if (err && !(err instanceof ZXing.NotFoundException)) {
+                            console.debug('Scan frame error:', err);
+                        }
+                    });
+
+                    // Update UI state
+                    isScanning = true;
+                    btnStart.disabled = true;
+                    btnStop.disabled = false;
+                    if (placeholder) placeholder.classList.add('d-none');
+                    if (overlay) overlay.classList.remove('d-none');
+                    showMessage('<i class="bi bi-check-circle-fill text-success me-1"></i> Camera active. Align ticket barcode (Code 128) or QR pass within the viewfinder guide.', 'success');
+
+                    // Refresh camera dropdown with real device names now that permission is granted
+                    await refreshCameraList();
+                } catch (err) {
+                    console.error('Failed to start camera:', err);
+                    handleCameraError(err);
+                }
+            }
+
+            // Stop Camera
+            function stopCamera() {
+                if (codeReader) {
+                    try {
+                        codeReader.reset();
+                    } catch (e) {
+                        console.error('Error resetting code reader:', e);
+                    }
+                }
+
+                // Explicitly stop all video tracks to release camera hardware
+                if (currentStream && currentStream.getTracks) {
+                    currentStream.getTracks().forEach(track => track.stop());
+                    currentStream = null;
+                }
+                if (videoElem && videoElem.srcObject) {
+                    const stream = videoElem.srcObject;
+                    if (stream.getTracks) {
+                        stream.getTracks().forEach(track => track.stop());
+                    }
+                    videoElem.srcObject = null;
+                }
+
+                isScanning = false;
+                btnStart.disabled = false;
+                btnStop.disabled = true;
+                if (placeholder) placeholder.classList.remove('d-none');
+                if (overlay) overlay.classList.add('d-none');
+                showMessage('<i class="bi bi-pause-circle me-1"></i> Camera is idle or stopped. Click "Start Camera" to scan again, or use "Scan from Photo".', 'secondary');
+            }
+
+            // Close Scanner Card
+            function closeScanner() {
+                stopCamera();
+                scannerCard.classList.add('d-none');
+                btnToggle.innerHTML = '<i class="bi bi-camera-fill me-1 text-warning"></i> 📷 Open Camera / Scan Barcode';
+                btnToggle.classList.replace('btn-secondary', 'btn-dark');
+            }
+
+            // Open Scanner Card
+            function openScanner() {
+                scannerCard.classList.remove('d-none');
+                btnToggle.innerHTML = '<i class="bi bi-camera-video-off me-1"></i> ✖ Hide Camera Scanner';
+                btnToggle.classList.replace('btn-dark', 'btn-secondary');
+                scannerCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                startCamera();
+            }
+
+            // Detailed Diagnostic Error Handler with In-Place Fixes
+            function handleCameraError(err) {
+                stopCamera();
+                const name = err.name || '';
+                const msg = err.message || '';
+
+                let html = '';
+                if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')) {
+                    html = `<div>
+                        <strong><i class="bi bi-shield-lock-fill me-1"></i>Camera Access Was Blocked:</strong>
+                        <div class="mt-1">
+                            1. Look at the left side of your browser address bar (beside <code>localhost</code>) and click the <strong>lock / site settings icon</strong>.<br/>
+                            2. Toggle <strong>Camera</strong> to <strong>"Allow"</strong>.<br/>
+                            3. On Windows, verify <em>Windows Settings &rarr; Privacy &amp; security &rarr; Camera &rarr; "Let desktop apps access your camera"</em> is ON.<br/>
+                            4. Click <a href="javascript:void(0)" id="btnRetryCamera" class="alert-link fw-bold text-decoration-underline">Retry Camera</a> or use <strong>"Scan from Photo"</strong>.
+                        </div>
+                    </div>`;
+                } else if (name === 'NotReadableError' || name === 'TrackStartError' || msg.toLowerCase().includes('start video source') || msg.toLowerCase().includes('in use')) {
+                    html = `<div>
+                        <strong><i class="bi bi-camera-video-off-fill me-1"></i>Webcam Currently In Use by Another Application:</strong>
+                        <div class="mt-1">
+                            Another app (e.g. Microsoft Teams, Zoom, Skype, or Windows Camera) has locked your webcam.<br/>
+                            Please close other camera apps and click <a href="javascript:void(0)" id="btnRetryCamera" class="alert-link fw-bold text-decoration-underline">Try Camera Again</a>, or click <strong>"Scan from Photo"</strong> to scan instantly.
+                        </div>
+                    </div>`;
+                } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || msg.toLowerCase().includes('not found')) {
+                    html = `<div>
+                        <strong><i class="bi bi-exclamation-triangle-fill me-1"></i>No Webcam Detected:</strong>
+                        <div class="mt-1">
+                            No webcam hardware was detected on this PC. You can click <strong>"Scan from Photo"</strong> to scan ticket barcodes from an image, or type the ticket number manually above.
+                        </div>
+                    </div>`;
+                } else {
+                    html = `<div>
+                        <strong><i class="bi bi-exclamation-circle-fill me-1"></i>Camera Access Issue:</strong> ${escapeHtml(msg || 'Unable to access camera video stream.')}
+                        <div class="mt-1">
+                            Please check browser camera permissions, or click <a href="javascript:void(0)" id="btnRetryCamera" class="alert-link fw-bold text-decoration-underline">Retry Camera</a>. You can also use <strong>"Scan from Photo"</strong> to scan ticket barcodes directly from photos.
+                        </div>
+                    </div>`;
+                }
+
+                showMessage(html, 'danger');
+
+                // Attach retry click handler
+                const retryBtn = document.getElementById('btnRetryCamera');
+                if (retryBtn) {
+                    retryBtn.addEventListener('click', function () {
+                        startCamera();
+                    });
+                }
+            }
+
+            // Handle Barcode Result (Common for Camera and Image Upload)
+            function handleBarcodeResult(result) {
+                if (isProcessingScan) return;
+
+                const text = (result.getText() || '').trim();
+                if (!text) return;
+
+                // Prevent duplicate triggering
+                isProcessingScan = true;
+
+                // Barcode format name
+                let formatName = 'Barcode';
+                try {
+                    const fmt = result.getBarcodeFormat();
+                    formatName = ZXing.BarcodeFormat[fmt] || 'Code 128';
+                } catch (e) { }
+
+                // Audio beep
+                playBeep();
+
+                // UI notification
+                showMessage(`<strong><i class="bi bi-check2-all me-1"></i>Scanned Successfully!</strong> Ticket Code: <span class="badge bg-dark font-monospace">${escapeHtml(text)}</span>. Verifying ticket...`, 'success', formatName);
+
+                // Stop camera stream immediately
+                stopCamera();
+
+                // Populate search input
+                if (searchInput) {
+                    searchInput.value = text;
+                    searchInput.classList.add('is-valid');
+                }
+
+                // Submit verification form after a brief visual confirmation delay
+                setTimeout(() => {
+                    if (searchForm) {
+                        searchForm.submit();
+                    }
+                }, 400);
+            }
+
+            // "Scan from Photo" / File Upload Scanner
+            if (btnUpload && fileInput) {
+                btnUpload.addEventListener('click', function () {
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener('change', function (e) {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+
+                    if (!initReader()) return;
+
+                    showMessage('<i class="bi bi-hourglass-split me-1"></i> Analyzing ticket image for barcode / QR code...', 'info');
+
+                    const reader = new FileReader();
+                    reader.onload = function (evt) {
+                        const img = new Image();
+                        img.onload = async function () {
+                            try {
+                                const result = await codeReader.decodeFromImageElement(img);
+                                if (result) {
+                                    handleBarcodeResult(result);
+                                } else {
+                                    showMessage('<strong>No Barcode Detected:</strong> Could not detect a clear Code 128 or QR barcode in this image. Please ensure the barcode is visible and well-lit.', 'warning');
+                                }
+                            } catch (decodeErr) {
+                                console.warn("Image decode error:", decodeErr);
+                                showMessage('<strong>Barcode Scan Failed:</strong> No valid Code 128, Code 39, or QR code found in the selected image. Please try another photo.', 'warning');
+                            }
+                        };
+                        img.src = evt.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                    // Reset input so same file can be selected again
+                    fileInput.value = '';
+                });
+            }
+
+            // Event Listeners
+            btnToggle.addEventListener('click', function () {
+                if (scannerCard.classList.contains('d-none')) {
+                    openScanner();
+                } else {
+                    closeScanner();
+                }
+            });
+
+            btnStart.addEventListener('click', startCamera);
+            btnStop.addEventListener('click', stopCamera);
+            btnClose.addEventListener('click', closeScanner);
+            if (btnCloseHeader) btnCloseHeader.addEventListener('click', closeScanner);
+
+            cameraSelect.addEventListener('change', function () {
+                if (isScanning) {
+                    stopCamera();
+                    startCamera();
+                }
+            });
+
+            // Clean up when leaving or hiding page
+            window.addEventListener('beforeunload', stopCamera);
+            window.addEventListener('pagehide', stopCamera);
+        });
+    </script>
+}

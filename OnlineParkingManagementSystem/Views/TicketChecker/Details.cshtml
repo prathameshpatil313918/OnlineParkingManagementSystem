@@ -1,0 +1,308 @@
+@model OnlineParkingManagementSystem.Models.Ticket
+@{
+    ViewData["Title"] = "Gate Security - Ticket Verification #" + Model.TicketNumber;
+    var booking = Model.Booking;
+    var user = booking?.User;
+    var slot = booking?.ParkingSlot;
+    var isPaid = booking?.PaymentStatus == "Success";
+    var isConfirmed = booking?.BookingStatus == "Confirmed" || booking?.BookingStatus == "Completed";
+    var isCurrentlyParked = Model.IsVehicleEntered && !Model.IsVehicleExited;
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-shield-check text-primary me-2"></i>Security Ticket Inspection & Gate Control
+            </h3>
+            <p class="text-muted mb-0">Live gate barrier verification, entry/exit timestamp recording, and slot state management</p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Scanner
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-dark">
+                <i class="bi bi-printer me-1"></i> Print Pass
+            </button>
+        </div>
+    </div>
+
+    <!-- Active Gate Operation Controls -->
+    @if (!Model.IsVehicleEntered)
+    {
+        @if (isPaid)
+        {
+            <div class="card border-0 shadow-sm rounded-3 bg-white mb-4 border-start border-success border-4">
+                <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center">
+                    <div>
+                        <h5 class="fw-bold text-success mb-1">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Ready for Gate Entry
+                        </h5>
+                        <p class="text-muted mb-0">
+                            Vehicle is arriving at checkpoint. Verify registration <strong>@(booking?.VehicleNumber)</strong> and open gate barrier.
+                        </p>
+                    </div>
+                    <form asp-action="MarkEntry" method="post" class="mt-3 mt-md-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ticketId" value="@Model.TicketId" />
+                        <button type="submit" class="btn btn-success btn-lg px-4 fw-bold shadow-sm">
+                            <i class="bi bi-check2-circle me-2"></i>Record Vehicle Entry & Occupy Slot
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm rounded-3 bg-white mb-4 border-start border-danger border-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-danger mb-1">
+                        <i class="bi bi-shield-x me-2"></i>Entry Prohibited - Unpaid Ticket
+                    </h5>
+                    <p class="text-muted mb-0">Payment status is <strong>@(booking?.PaymentStatus)</strong>. Entry cannot be permitted until booking fee is settled.</p>
+                </div>
+            </div>
+        }
+    }
+    else if (Model.IsVehicleEntered && !Model.IsVehicleExited)
+    {
+        <div class="card border-0 shadow-sm rounded-3 bg-white mb-4 border-start border-warning border-4">
+            <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-p-square-fill text-warning me-2"></i>Vehicle Currently Parked in Bay @(slot?.SlotNumber)
+                    </h5>
+                    <p class="text-muted mb-0">
+                        Gate Entry logged at <strong>@Model.VehicleEnteredAt?.ToString("hh:mm tt")</strong> by @(Model.CheckedBy ?? "Security"). Record vehicle exit when leaving.
+                    </p>
+                </div>
+                <form asp-action="MarkExit" method="post" class="mt-3 mt-md-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ticketId" value="@Model.TicketId" />
+                    <button type="submit" class="btn btn-danger btn-lg px-4 fw-bold shadow-sm">
+                        <i class="bi bi-box-arrow-right me-2"></i>Record Vehicle Exit & Release Slot
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-3 bg-white mb-4 border-start border-secondary border-4">
+            <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center">
+                <div>
+                    <h5 class="fw-bold text-secondary mb-1">
+                        <i class="bi bi-check-all me-2"></i>Parking Cycle Completed
+                    </h5>
+                    <p class="text-muted mb-0">
+                        Vehicle entered at <strong>@Model.VehicleEnteredAt?.ToString("hh:mm tt")</strong> and exited at <strong>@Model.VehicleExitedAt?.ToString("hh:mm tt")</strong>. Slot @(slot?.SlotNumber) has been released to <strong>Available</strong>.
+                    </p>
+                </div>
+                <span class="badge bg-secondary fs-6 px-3 py-2 mt-2 mt-md-0">Cycle Finished</span>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Main Ticket Details Card -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white mb-4">
+                <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold fs-5">
+                        <i class="bi bi-ticket-perforated-fill text-warning me-2"></i>@Model.TicketNumber
+                    </span>
+                    <span class="badge bg-warning text-dark px-3 py-2">
+                        BOOKING #@Model.BookingId
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="p-3 bg-light rounded text-center">
+                                <small class="text-muted text-uppercase fw-semibold d-block">Slot Allocated</small>
+                                <span class="fs-3 fw-bold text-primary">@(slot?.SlotNumber ?? "N/A")</span>
+                                <small class="d-block text-muted">@(slot?.LocationFloor ?? "Floor N/A")</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="p-3 bg-light rounded text-center">
+                                <small class="text-muted text-uppercase fw-semibold d-block">Vehicle Number</small>
+                                <span class="fs-4 fw-bold text-dark">@(booking?.VehicleNumber ?? "N/A")</span>
+                                <small class="d-block text-muted">@(booking?.VehicleType ?? "Car")</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="p-3 bg-light rounded text-center">
+                                <small class="text-muted text-uppercase fw-semibold d-block">Payment Status</small>
+                                @if (isPaid)
+                                {
+                                    <span class="badge bg-success fs-6 mt-1">PAID</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger fs-6 mt-1">@(booking?.PaymentStatus)</span>
+                                }
+                                <small class="d-block text-dark fw-bold mt-1">&#8377;@(booking?.TotalAmount.ToString("N2"))</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="p-3 bg-light rounded text-center">
+                                <small class="text-muted text-uppercase fw-semibold d-block">Gate State</small>
+                                @if (Model.IsVehicleExited)
+                                {
+                                    <span class="badge bg-secondary fs-6 mt-1">EXITED</span>
+                                }
+                                else if (Model.IsVehicleEntered)
+                                {
+                                    <span class="badge bg-success fs-6 mt-1">INSIDE BAY</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark fs-6 mt-1">WAITING ENTRY</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">Reservation Schedule</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Booking Date</span>
+                            <strong>@(booking?.BookingDate.ToString("dd MMMM yyyy"))</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Permitted Arrival Window</span>
+                            <strong>@(booking?.EntryTime.ToString("hh:mm tt"))</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Permitted Departure Window</span>
+                            <strong>@(booking?.ExitTime.ToString("hh:mm tt"))</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Total Duration</span>
+                            <strong>@(booking?.DurationHours) Hours</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Hourly Slot Rate</span>
+                            <strong>&#8377;@(slot?.HourlyRate.ToString("N2")) / hr</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Ticket Created At</span>
+                            <strong>@(Model.GeneratedAt.ToString("dd MMM yyyy, hh:mm tt"))</strong>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">Customer & Driver Details</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Customer Name</span>
+                            <strong>@(user?.Name ?? "Guest User")</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Contact Phone</span>
+                            <strong>@(user?.MobileNumber ?? "N/A")</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">Email Address</span>
+                            <strong>@(user?.Email ?? "N/A")</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gate Check & Barcode Sidebar -->
+        <div class="col-lg-4">
+            <!-- Gate Activity Log -->
+            <div class="card border-0 shadow-sm rounded-3 bg-white mb-4">
+                <div class="card-header bg-light py-3">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>Gate Timeline</h5>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="list-unstyled mb-0">
+                        <li class="d-flex align-items-start mb-3">
+                            <div class="me-3 mt-1">
+                                <i class="bi bi-check2-circle text-primary fs-5"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Ticket Issued</small>
+                                <strong>@Model.GeneratedAt.ToString("dd MMM yyyy, hh:mm tt")</strong>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start mb-3">
+                            <div class="me-3 mt-1">
+                                @if (Model.IsVehicleEntered)
+                                {
+                                    <i class="bi bi-box-arrow-in-right text-success fs-5"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-circle text-muted fs-5"></i>
+                                }
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Vehicle Gate Entry</small>
+                                @if (Model.IsVehicleEntered)
+                                {
+                                    <strong class="text-success">@Model.VehicleEnteredAt?.ToString("dd MMM yyyy, hh:mm tt")</strong>
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">Pending Gate Arrival</span>
+                                }
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start mb-3">
+                            <div class="me-3 mt-1">
+                                @if (Model.IsVehicleExited)
+                                {
+                                    <i class="bi bi-box-arrow-right text-secondary fs-5"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-circle text-muted fs-5"></i>
+                                }
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Vehicle Gate Exit</small>
+                                @if (Model.IsVehicleExited)
+                                {
+                                    <strong class="text-secondary">@Model.VehicleExitedAt?.ToString("dd MMM yyyy, hh:mm tt")</strong>
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">Not Exited</span>
+                                }
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start">
+                            <div class="me-3 mt-1">
+                                <i class="bi bi-person-badge text-info fs-5"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Checked By</small>
+                                <strong>@(Model.CheckedBy ?? "Security Staff")</strong>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Gate Pass Barcode -->
+            <div class="card border-0 shadow-sm rounded-3 bg-white text-center p-4">
+                <h6 class="text-uppercase text-muted fw-bold mb-3">Digital Security Code</h6>
+                <div class="bg-light p-3 rounded mb-2">
+                    <div class="d-flex justify-content-center gap-1 mb-2" style="height: 48px; opacity: 0.85;">
+                        @for (int i = 0; i < 30; i++)
+                        {
+                            var w = (i % 3 == 0) ? "4px" : ((i % 2 == 0) ? "2px" : "1px");
+                            <div style="width: @w; background-color: #111; height: 100%;"></div>
+                        }
+                    </div>
+                    <code class="fw-bold text-dark fs-6 letter-spacing-1">@Model.TicketNumber</code>
+                </div>
+                <small class="text-muted">Present at security checkpoint</small>
+            </div>
+        </div>
+    </div>
+</div>

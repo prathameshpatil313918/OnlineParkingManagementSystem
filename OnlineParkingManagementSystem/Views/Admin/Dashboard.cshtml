@@ -1,0 +1,205 @@
+﻿@model OnlineParkingManagementSystem.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Operations & Analytics Dashboard";
+}
+
+<div class="container-fluid py-3">
+    <!-- Top Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <span class="badge bg-danger px-3 py-2 text-uppercase mb-1">Administrator Control Panel</span>
+            <h2 class="fw-bold mb-0">
+                <i class="bi bi-speedometer2 text-primary me-2"></i>Parking System Dashboard
+            </h2>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a asp-action="Slots" class="btn btn-primary">
+                <i class="bi bi-sliders me-1"></i> Manage Slots
+            </a>
+            <a asp-action="Bookings" class="btn btn-outline-secondary">
+                <i class="bi bi-calendar-check me-1"></i> All Bookings
+            </a>
+            <a asp-action="Payments" class="btn btn-outline-success">
+                <i class="bi bi-wallet2 me-1"></i> Payments
+            </a>
+            <a asp-action="Users" class="btn btn-outline-dark">
+                <i class="bi bi-people me-1"></i> Users
+            </a>
+        </div>
+    </div>
+
+    <!-- 6 Primary Metric Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-primary border-4 h-100">
+                <span class="text-muted small text-uppercase fw-bold">Total Slots</span>
+                <h3 class="fw-bold mb-0 text-primary">@Model.TotalSlots</h3>
+                <small class="text-muted">Parking Capacity</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4 h-100">
+                <span class="text-muted small text-uppercase fw-bold">Available</span>
+                <h3 class="fw-bold mb-0 text-success">@Model.AvailableSlots</h3>
+                <small class="text-muted">Ready for Booking</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-danger border-4 h-100">
+                <span class="text-muted small text-uppercase fw-bold">Occupied</span>
+                <h3 class="fw-bold mb-0 text-danger">@Model.OccupiedSlots</h3>
+                <small class="text-muted">Vehicles Inside</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-warning border-4 h-100">
+                <span class="text-muted small text-uppercase fw-bold">Total Bookings</span>
+                <h3 class="fw-bold mb-0 text-warning-emphasis">@Model.TotalBookings</h3>
+                <small class="text-muted">Today: @Model.TodayBookingsCount</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-info border-4 h-100">
+                <span class="text-muted small text-uppercase fw-bold">Registered Users</span>
+                <h3 class="fw-bold mb-0 text-info">@Model.TotalUsers</h3>
+                <small class="text-muted">Customer Accounts</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white border-start border-success border-4 h-100">
+                <span class="text-muted small text-uppercase fw-bold">Total Revenue</span>
+                <h3 class="fw-bold mb-0 text-success">&#8377;@Model.TotalRevenue.ToString("N0")</h3>
+                <small class="text-muted">Today: &#8377;@Model.TodayRevenue.ToString("N0")</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Parking Slots Grid Status -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Live Parking Bay Status
+            </h5>
+            <a asp-action="Slots" class="btn btn-sm btn-outline-primary">Slot Configuration &rarr;</a>
+        </div>
+        <div class="card-body p-3">
+            <div class="row g-2">
+                @foreach (var slot in Model.SlotsSummary)
+                {
+                    var isAvailable = slot.Status == "Available";
+                    var isBooked = slot.Status == "Booked";
+                    var bgClass = isAvailable ? "bg-success-subtle text-success border-success" : (isBooked ? "bg-warning-subtle text-warning-emphasis border-warning" : "bg-danger-subtle text-danger border-danger");
+
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2 col-xl-1">
+                        <div class="border rounded-3 p-2 text-center @bgClass">
+                            <span class="d-block fw-bold fs-6">@slot.SlotNumber</span>
+                            <small class="d-block text-truncate">@slot.VehicleType</small>
+                            <span class="badge @(isAvailable ? "bg-success" : (isBooked ? "bg-warning text-dark" : "bg-danger")) mt-1" style="font-size: 0.65rem;">
+                                @slot.Status
+                            </span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables Row: Recent Bookings & Recent Payments -->
+    <div class="row g-4">
+        <!-- Recent Bookings -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-clock-history text-primary me-2"></i>Recent Slot Bookings
+                    </h5>
+                    <a asp-action="Bookings" class="btn btn-sm btn-outline-secondary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Slot</th>
+                                    <th>Vehicle</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var b in Model.RecentBookings)
+                                {
+                                    <tr>
+                                        <td><strong>#@b.BookingId</strong></td>
+                                        <td>@b.User?.Name</td>
+                                        <td><span class="badge bg-primary">@b.ParkingSlot?.SlotNumber</span></td>
+                                        <td>@b.VehicleNumber</td>
+                                        <td><strong>&#8377;@b.TotalAmount.ToString("N2")</strong></td>
+                                        <td>
+                                            @if (b.BookingStatus == "Confirmed")
+                                            {
+                                                <span class="badge bg-success">Confirmed</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@b.BookingStatus</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-credit-card text-success me-2"></i>Recent Payments
+                    </h5>
+                    <a asp-action="Payments" class="btn btn-sm btn-outline-secondary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in Model.RecentPayments)
+                                {
+                                    <tr>
+                                        <td>@p.PaymentDate.ToString("dd/MM hh:mm tt")</td>
+                                        <td>@(p.Booking?.User?.Name ?? "Customer")</td>
+                                        <td><strong class="text-success">&#8377;@p.Amount.ToString("N2")</strong></td>
+                                        <td>
+                                            @if (p.PaymentStatus == "Success")
+                                            {
+                                                <span class="badge bg-success">Success</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">@p.PaymentStatus</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

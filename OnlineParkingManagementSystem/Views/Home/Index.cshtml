@@ -1,0 +1,277 @@
+﻿@model OnlineParkingManagementSystem.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Smart Online Parking Management";
+}
+
+<!-- Hero Banner -->
+<div class="p-5 mb-4 bg-primary text-white rounded-4 shadow-sm position-relative overflow-hidden">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3">
+                <i class="bi bi-geo-alt-fill me-1"></i> Live Parking Availability
+            </span>
+            <h1 class="display-5 fw-bold mb-3">Smart, Seamless &amp; Contactless Parking</h1>
+            <p class="lead mb-4 text-white-50">
+                Reserve your verified parking space in seconds. Check real-time slot availability, pay securely via Razorpay, and get instant digital tickets with entry/exit scanning.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Parking" asp-action="Index" class="btn btn-warning btn-lg px-4 fw-bold text-dark shadow-sm">
+                    <i class="bi bi-p-circle me-1"></i> View Available Slots
+                </a>
+                @if (User.Identity == null || !User.Identity.IsAuthenticated)
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-person-plus me-1"></i> Register Free
+                    </a>
+                }
+                else if (User.IsInRole("User"))
+                {
+                    <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-receipt me-1"></i> My Bookings &amp; Tickets
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <i class="bi bi-car-front-fill display-1 text-white opacity-75" style="font-size: 8rem;"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Live Parking Availability Metrics -->
+<div class="row g-3 mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100 bg-white border-start border-primary border-4">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Total Parking Slots</span>
+                    <h2 class="display-6 fw-bold mb-0 text-primary">@Model.TotalSlots</h2>
+                </div>
+                <div class="bg-primary-subtle text-primary p-3 rounded-circle">
+                    <i class="bi bi-grid-3x3-gap-fill fs-2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100 bg-white border-start border-success border-4">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Available Now</span>
+                    <h2 class="display-6 fw-bold mb-0 text-success">@Model.AvailableSlots</h2>
+                </div>
+                <div class="bg-success-subtle text-success p-3 rounded-circle">
+                    <i class="bi bi-check-circle-fill fs-2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100 bg-white border-start border-danger border-4">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <span class="text-muted small text-uppercase fw-bold">Occupied / Booked</span>
+                    <h2 class="display-6 fw-bold mb-0 text-danger">@Model.OccupiedSlots</h2>
+                </div>
+                <div class="bg-danger-subtle text-danger p-3 rounded-circle">
+                    <i class="bi bi-slash-circle-fill fs-2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Logged In User Recent Bookings Section -->
+@if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("User"))
+{
+    <div class="card border-0 shadow-sm rounded-3 mb-5">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+            <h5 class="mb-0 fw-bold text-dark">
+                <i class="bi bi-clock-history me-2 text-primary"></i>Your Recent Parking Bookings
+            </h5>
+            <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-sm btn-outline-primary">
+                View All Bookings <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="card-body p-0">
+            @if (Model.UserRecentBookings.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Slot</th>
+                                <th>Vehicle</th>
+                                <th>Booking Date</th>
+                                <th>Duration</th>
+                                <th>Total Fee</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in Model.UserRecentBookings)
+                            {
+                                <tr>
+                                    <td><strong>#@b.BookingId</strong></td>
+                                    <td>
+                                        <span class="badge bg-primary px-2 py-1">@b.ParkingSlot?.SlotNumber</span>
+                                    </td>
+                                    <td>@b.VehicleNumber <small class="text-muted">(@b.VehicleType)</small></td>
+                                    <td>@b.BookingDate.ToString("dd MMM yyyy")</td>
+                                    <td>@b.DurationHours hrs</td>
+                                    <td><strong>&#8377;@b.TotalAmount.ToString("N2")</strong></td>
+                                    <td>
+                                        @if (b.BookingStatus == "Confirmed")
+                                        {
+                                            <span class="badge bg-success">Confirmed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@b.BookingStatus</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (b.Ticket != null)
+                                        {
+                                            <a asp-controller="Ticket" asp-action="ViewTicket" asp-route-id="@b.Ticket.TicketId" class="btn btn-sm btn-outline-dark">
+                                                <i class="bi bi-ticket-perforated me-1"></i>Ticket
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                    <p class="mb-2">You have no active parking bookings yet.</p>
+                    <a asp-controller="Parking" asp-action="Index" class="btn btn-primary btn-sm">
+                        <i class="bi bi-p-circle me-1"></i>Book a Slot Now
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Pricing Information Cards -->
+<div class="mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Transparent Parking Pricing</h2>
+        <p class="text-muted">Clear and competitive hourly parking rates with no hidden fees</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-3 text-center p-4">
+                <div class="mb-3 text-primary">
+                    <i class="bi bi-car-front fs-1"></i>
+                </div>
+                <h4 class="fw-bold">Four Wheeler / Car</h4>
+                <div class="my-3">
+                    <span class="display-5 fw-bold text-dark">&#8377;50</span>
+                    <span class="text-muted">/ hour</span>
+                </div>
+                <ul class="list-unstyled text-muted small my-3">
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Spacious Standard Slots</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>24/7 CCTV Security</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Instant Digital Ticket</li>
+                </ul>
+                <div class="mt-auto pt-3">
+                    <a asp-controller="Parking" asp-action="Index" class="btn btn-outline-primary w-100">Select Car Slot</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-3 text-center p-4 border-top border-primary border-3">
+                <div class="mb-3 text-primary">
+                    <i class="bi bi-bicycle fs-1"></i>
+                </div>
+                <h4 class="fw-bold">Two Wheeler / Bike</h4>
+                <div class="my-3">
+                    <span class="display-5 fw-bold text-dark">&#8377;20</span>
+                    <span class="text-muted">/ hour</span>
+                </div>
+                <ul class="list-unstyled text-muted small my-3">
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Dedicated Two-Wheeler Bay</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Fast-track Entry/Exit</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Secure Covered Parking</li>
+                </ul>
+                <div class="mt-auto pt-3">
+                    <a asp-controller="Parking" asp-action="Index" class="btn btn-primary w-100">Select Bike Slot</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-3 text-center p-4">
+                <div class="mb-3 text-primary">
+                    <i class="bi bi-truck fs-1"></i>
+                </div>
+                <h4 class="fw-bold">SUV / Heavy Vehicle</h4>
+                <div class="my-3">
+                    <span class="display-5 fw-bold text-dark">&#8377;80</span>
+                    <span class="text-muted">/ hour</span>
+                </div>
+                <ul class="list-unstyled text-muted small my-3">
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Extra Wide Premium Bay</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Easy Ramp Access</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Priority Support</li>
+                </ul>
+                <div class="mt-auto pt-3">
+                    <a asp-controller="Parking" asp-action="Index" class="btn btn-outline-primary w-100">Select SUV Slot</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="bg-white p-5 rounded-4 shadow-sm mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">How Online Parking Works</h2>
+        <p class="text-muted">Book your guaranteed parking spot in 4 simple steps</p>
+    </div>
+    <div class="row g-4 text-center">
+        <div class="col-md-3">
+            <div class="p-3">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-cursor-fill fs-4"></i>
+                </div>
+                <h5 class="fw-bold">1. Select Slot</h5>
+                <p class="small text-muted">Browse real-time available bays and choose your preferred slot.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-calendar2-week-fill fs-4"></i>
+                </div>
+                <h5 class="fw-bold">2. Set Schedule</h5>
+                <p class="small text-muted">Enter your vehicle number, entry time, and required duration.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-credit-card-fill fs-4"></i>
+                </div>
+                <h5 class="fw-bold">3. Razorpay Pay</h5>
+                <p class="small text-muted">Pay securely via UPI, Cards, NetBanking, or Razorpay Wallet.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-qr-code-scan fs-4"></i>
+                </div>
+                <h5 class="fw-bold">4. Digital Ticket</h5>
+                <p class="small text-muted">Receive your instant digital ticket for seamless gate verification.</p>
+            </div>
+        </div>
+    </div>
+</div>

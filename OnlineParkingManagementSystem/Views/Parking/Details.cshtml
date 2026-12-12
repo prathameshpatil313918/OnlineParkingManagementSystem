@@ -1,0 +1,63 @@
+﻿@model OnlineParkingManagementSystem.Models.ParkingSlot
+@{
+    ViewData["Title"] = "Slot Details - " + Model.SlotNumber;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-p-square-fill me-2"></i>Parking Slot Details - @Model.SlotNumber</h4>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Slot Number:</span>
+                            <span class="fw-bold fs-5 text-primary">@Model.SlotNumber</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Vehicle Type:</span>
+                            <span class="fw-semibold">@Model.VehicleType</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Floor / Section:</span>
+                            <span class="fw-semibold">@Model.LocationFloor</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Hourly Rate:</span>
+                            <span class="fw-bold text-success">&#8377;@Model.HourlyRate.ToString("N2") / hr</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">Current Status:</span>
+                            @if (Model.Status == "Available")
+                            {
+                                <span class="badge bg-success px-3 py-2">AVAILABLE</span>
+                            }
+                            else if (Model.Status == "Booked")
+                            {
+                                <span class="badge bg-warning text-dark px-3 py-2">BOOKED</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger px-3 py-2">OCCUPIED</span>
+                            }
+                        </li>
+                    </ul>
+
+                    <div class="d-flex gap-2">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Slots
+                        </a>
+                        @if (Model.Status == "Available")
+                        {
+                            <a asp-controller="Booking" asp-action="Create" asp-route-slotId="@Model.SlotId" class="btn btn-success flex-grow-1">
+                                <i class="bi bi-check-circle me-1"></i> Proceed to Book This Slot
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+﻿@model IEnumerable<OnlineParkingManagementSystem.Models.Payment>
+@{
+    ViewData["Title"] = "Admin - Payments Ledger";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-wallet2 text-success me-2"></i>Payments &amp; Revenue Transactions
+            </h2>
+            <p class="text-muted mb-0">Complete audit ledger of all Razorpay payment transactions</p>
+        </div>
+        <div>
+            <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-muted small text-uppercase">
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Booking Ref</th>
+                            <th>Customer</th>
+                            <th>Razorpay Order ID</th>
+                            <th>Razorpay Payment ID</th>
+                            <th>Amount</th>
+                            <th>Payment Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td><strong>#@p.PaymentId</strong></td>
+                                <td>
+                                    <span class="badge bg-secondary">Booking #@p.BookingId</span>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold">@(p.Booking?.User?.Name ?? "Customer")</span>
+                                    <small class="text-muted d-block">@(p.Booking?.User?.Email ?? "")</small>
+                                </td>
+                                <td><code>@p.RazorpayOrderId</code></td>
+                                <td><code>@(p.RazorpayPaymentId ?? "N/A")</code></td>
+                                <td><strong class="text-success fs-6">&#8377;@p.Amount.ToString("N2")</strong></td>
+                                <td>@p.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                <td>
+                                    @if (p.PaymentStatus == "Success")
+                                    {
+                                        <span class="badge bg-success">Success</span>
+                                    }
+                                    else if (p.PaymentStatus == "Pending")
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Failed</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

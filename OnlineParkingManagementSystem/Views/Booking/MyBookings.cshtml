@@ -1,0 +1,189 @@
+@model IEnumerable<OnlineParkingManagementSystem.Models.Booking>
+@{
+    ViewData["Title"] = "My Parking Bookings";
+    var bookings = Model.ToList();
+}
+
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-receipt-cutoff text-primary me-2"></i>My Parking Bookings
+            </h2>
+            <p class="text-muted mb-0">Track your parking history, view digital tickets, and monitor entry/exit status</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a asp-controller="Parking" asp-action="Index" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Book New Slot
+            </a>
+        </div>
+    </div>
+
+    @if (bookings.Any())
+    {
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-3">
+                    <span class="text-muted small text-uppercase fw-bold">Total Reservations</span>
+                    <h3 class="fw-bold mb-0 text-dark">@bookings.Count</h3>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-3">
+                    <span class="text-muted small text-uppercase fw-bold">Confirmed</span>
+                    <h3 class="fw-bold mb-0 text-success">@bookings.Count(b => b.BookingStatus == "Confirmed")</h3>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-3">
+                    <span class="text-muted small text-uppercase fw-bold">Payment Pending</span>
+                    <h3 class="fw-bold mb-0 text-warning">@bookings.Count(b => b.PaymentStatus == "Pending")</h3>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card border-0 shadow-sm rounded-3 bg-white p-3">
+                    <span class="text-muted small text-uppercase fw-bold">Completed</span>
+                    <h3 class="fw-bold mb-0 text-secondary">@bookings.Count(b => b.BookingStatus == "Completed")</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+            <div class="card-header bg-light py-3">
+                <h5 class="mb-0 fw-bold text-secondary">All Reservation History</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-muted small text-uppercase">
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Slot</th>
+                                <th>Vehicle</th>
+                                <th>Date</th>
+                                <th>Time Window</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Booking Status</th>
+                                <th class="text-end pe-4">Action / Ticket</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in bookings)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="fw-bold text-dark">#@b.BookingId</span>
+                                        <small class="text-muted d-block">@b.CreatedAt.ToString("dd/MM/yy")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6 px-2 py-1">@b.ParkingSlot?.SlotNumber</span>
+                                        <small class="text-muted d-block">@b.ParkingSlot?.LocationFloor</small>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold">@b.VehicleNumber</span>
+                                        <small class="text-muted d-block">(@b.VehicleType)</small>
+                                    </td>
+                                    <td>@b.BookingDate.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <div class="small">
+                                            <span class="text-success"><i class="bi bi-box-arrow-in-right me-1"></i>@b.EntryTime.ToString("hh:mm tt")</span>
+                                            <br />
+                                            <span class="text-danger"><i class="bi bi-box-arrow-right me-1"></i>@b.ExitTime.ToString("hh:mm tt")</span>
+                                            <span class="text-muted">(@b.DurationHours hrs)</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark fs-6">&#8377;@b.TotalAmount.ToString("N2")</span>
+                                    </td>
+                                    <td>
+                                        @if (b.PaymentStatus == "Success")
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success px-2 py-1">
+                                                <i class="bi bi-check-circle me-1"></i>PAID
+                                            </span>
+                                        }
+                                        else if (b.PaymentStatus == "Pending")
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2 py-1">
+                                                <i class="bi bi-clock me-1"></i>PENDING
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1">
+                                                <i class="bi bi-x-circle me-1"></i>FAILED
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (b.BookingStatus == "Confirmed")
+                                        {
+                                            <span class="badge bg-success">Confirmed</span>
+                                        }
+                                        else if (b.BookingStatus == "Completed")
+                                        {
+                                            <span class="badge bg-secondary">Completed</span>
+                                        }
+                                        else if (b.BookingStatus == "Pending")
+                                        {
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">@b.BookingStatus</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-inline-flex gap-1 align-items-center">
+                                            @if (b.Ticket != null && b.PaymentStatus == "Success")
+                                            {
+                                                <a asp-controller="Ticket" asp-action="ViewTicket" asp-route-id="@b.Ticket.TicketId" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-ticket-perforated-fill me-1"></i>View Ticket
+                                                </a>
+                                            }
+                                            else if (b.PaymentStatus == "Pending")
+                                            {
+                                                <a asp-controller="Payment" asp-action="Pay" asp-route-bookingId="@b.BookingId" class="btn btn-sm btn-warning text-dark fw-semibold shadow-sm">
+                                                    <i class="bi bi-credit-card me-1"></i>Pay Now
+                                                </a>
+                                            }
+
+                                            @if (b.BookingStatus != "Cancelled" && b.BookingStatus != "Completed" && (b.Ticket == null || !b.Ticket.IsVehicleEntered))
+                                            {
+                                                <form asp-controller="Booking" asp-action="CancelBooking" asp-route-id="@b.BookingId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel booking #@b.BookingId?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancel Booking">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm p-5 text-center my-4 bg-white rounded-4">
+            <div class="mb-3 text-muted">
+                <i class="bi bi-calendar-x display-3"></i>
+            </div>
+            <h4 class="fw-bold text-dark">No Parking Bookings Found</h4>
+            <p class="text-muted mb-4">You have not booked any parking slots yet. Select an available bay and book your slot in seconds.</p>
+            <div>
+                <a asp-controller="Parking" asp-action="Index" class="btn btn-primary btn-lg px-4 shadow-sm">
+                    <i class="bi bi-p-circle me-1"></i> Browse &amp; Book Parking Slots
+                </a>
+            </div>
+        </div>
+    }
+</div>

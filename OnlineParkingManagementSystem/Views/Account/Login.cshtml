@@ -1,0 +1,73 @@
+@model OnlineParkingManagementSystem.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Account Login";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-primary text-white text-center py-4 rounded-top-3">
+                    <h3 class="mb-1 fw-bold">Sign In</h3>
+                    <p class="mb-0 small text-white-50">Access your parking dashboard &amp; bookings</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <div asp-validation-summary="All" class="small"></div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            <input asp-for="Email" class="form-control" type="email" placeholder="name@example.com" autofocus />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label fw-semibold"></label>
+                            <input asp-for="Password" class="form-control" type="password" placeholder="Enter password" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label text-muted small"></label>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                                Sign In
+                            </button>
+                        </div>
+                    </form>
+
+                  @*   <div class="mt-4 p-3 bg-light rounded-3 border">
+                        <h6 class="fw-bold mb-2 small text-uppercase text-secondary">
+                            Test Credentials
+                        </h6>
+                        <ul class="list-unstyled mb-0 small text-muted">
+                            <li><strong>Admin:</strong> <code>admin@gmail.com</code> / <code>Admin@123</code></li>
+                            <li><strong>User:</strong> <code>user@gmail.com</code> / <code>User@123</code></li>
+                            <li><strong>Checker:</strong> <code>checker@gmail.com</code> / <code>Checker@123</code></li>
+                        </ul>
+                    </div> *@
+                </div>
+                <div class="card-footer bg-light text-center py-3">
+                    <span class="text-muted">Don't have an account yet?</span>
+                    <a asp-action="Register" class="text-decoration-none fw-bold ms-1">Register now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

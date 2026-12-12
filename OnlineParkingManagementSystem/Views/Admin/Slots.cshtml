@@ -1,0 +1,133 @@
+﻿@model IEnumerable<OnlineParkingManagementSystem.Models.ParkingSlot>
+@{
+    ViewData["Title"] = "Admin - Manage Parking Slots";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-sliders text-primary me-2"></i>Parking Bay Management
+            </h2>
+            <p class="text-muted mb-0">Add new slots, edit pricing, change bay availability, or retire parking slots</p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a asp-action="CreateSlot" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> Add New Slot
+            </a>
+            <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-muted small text-uppercase">
+                        <tr>
+                            <th>Slot #</th>
+                            <th>Vehicle Type</th>
+                            <th>Floor / Location</th>
+                            <th>Hourly Rate</th>
+                            <th>Current Status</th>
+                            <th>Total Bookings</th>
+                            <th>Quick Status Toggle</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var slot in Model)
+                        {
+                            var isAvailable = slot.Status == "Available";
+                            var isBooked = slot.Status == "Booked";
+                            var isOccupied = slot.Status == "Occupied";
+
+                            <tr>
+                                <td>
+                                    <span class="fw-bold fs-5 text-primary">@slot.SlotNumber</span>
+                                </td>
+                                <td>
+                                    @if (slot.VehicleType == "Car")
+                                    {
+                                        <i class="bi bi-car-front-fill text-primary me-1"></i>
+                                    }
+                                    else if (slot.VehicleType == "Bike")
+                                    {
+                                        <i class="bi bi-bicycle text-success me-1"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-truck text-danger me-1"></i>
+                                    }
+                                    <span class="fw-semibold">@slot.VehicleType</span>
+                                </td>
+                                <td>@slot.LocationFloor</td>
+                                <td>
+                                    <strong class="text-dark fs-6">&#8377;@slot.HourlyRate.ToString("N2")</strong> <small class="text-muted">/ hr</small>
+                                </td>
+                                <td>
+                                    @if (isAvailable)
+                                    {
+                                        <span class="badge bg-success px-2 py-1">AVAILABLE</span>
+                                    }
+                                    else if (isBooked)
+                                    {
+                                        <span class="badge bg-warning text-dark px-2 py-1">BOOKED</span>
+                                    }
+                                    else if (isOccupied)
+                                    {
+                                        <span class="badge bg-danger px-2 py-1">OCCUPIED</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary px-2 py-1">@slot.Status</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        @slot.Bookings.Count Bookings
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-action="ToggleStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@slot.SlotId" />
+                                        @if (isAvailable)
+                                        {
+                                            <input type="hidden" name="newStatus" value="Under Maintenance" />
+                                            <button type="submit" class="btn btn-outline-warning btn-sm" title="Mark as Under Maintenance">
+                                                <i class="bi bi-tools me-1"></i>Maintenance
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <input type="hidden" name="newStatus" value="Available" />
+                                            <button type="submit" class="btn btn-outline-success btn-sm" title="Mark as Available">
+                                                <i class="bi bi-check2-circle me-1"></i>Set Available
+                                            </button>
+                                        }
+                                    </form>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a asp-action="EditSlot" asp-route-id="@slot.SlotId" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square me-1"></i>Edit
+                                        </a>
+                                        <form asp-action="DeleteSlot" asp-route-id="@slot.SlotId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete Slot @slot.SlotNumber?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash3 me-1"></i>Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
